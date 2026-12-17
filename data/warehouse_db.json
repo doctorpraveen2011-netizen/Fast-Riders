@@ -420,17 +420,17 @@
       "driverPhone": "+91 98221 77823",
       "vehicle": "MH-12-AB-4587",
       "carrier": "FastLogix Express",
-      "currentLocation": "Khalapur Toll Plaza",
-      "currentWaypoint": "Viman Nagar Delivery Destination (Praveen)",
+      "currentLocation": "Panvel Corridor Waypoint",
+      "currentWaypoint": "Khopoli Bypass Exit (Relief Driver Resumed)",
       "coordinates": {
-        "lat": 18.5679,
-        "lng": 73.9143
+        "lat": 18.775,
+        "lng": 73.37
       },
-      "lastUpdate": "Just now (Live GPS • REALTIME_ACTION_TRACKER ±3.2m)",
+      "lastUpdate": "Just now (Live GPS • REALTIME_ACTION_TRACKER ±4.8m)",
       "eta": "2h 45m (Delayed)",
       "baselineEta": "Apr 26, 11:30",
       "revisedEta": "Apr 26, 12:30",
-      "routeProgress": 48,
+      "routeProgress": 35,
       "origin": {
         "name": "Mumbai Port Hub",
         "city": "Mumbai",
@@ -445,8 +445,8 @@
       },
       "associatedOrder": "#ORD-7842",
       "productName": "Laptop 15\" Pro & Urgent Medical Kit",
-      "speedKmH": 28,
-      "heading": 85,
+      "speedKmH": 38,
+      "heading": 120,
       "temperature": "21.4°C (Optimal)",
       "engineTemp": "28.4°C",
       "humidity": "58.0%",
@@ -2920,5 +2920,5 @@
       "alert": true
     }
   },
-  "updatedAt": "2026-12-17T10:11:36.097Z"
+  "updatedAt": "2026-12-17T10:14:34.719Z"
 }
