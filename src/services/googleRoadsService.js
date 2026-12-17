@@ -89,6 +89,31 @@ export async function snapPointsToRoads(points = [], { apiKey = '', interpolate 
       } catch (err) {
         console.warn('Google Roads API fetch error (using geometric fallback):', err.message);
       }
+    } else if (uncached.length > 0 && typeof window !== 'undefined' && typeof fetch !== 'undefined') {
+      // Proxy securely through backend server key (/api/maps/roads/snap)
+      try {
+        const res = await fetch('/api/maps/roads/snap', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            points: uncached.map((u) => ({ latitude: u.lat, longitude: u.lng, timestamp: u.pt?.timestamp })),
+            interpolate,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const snapped = data.snappedPoints || [];
+          snapped.forEach((sp, i) => {
+            if (i < uncached.length) {
+              const { idx, lat, lng } = uncached[i];
+              roadSegmentCache.set(getCacheKey(lat, lng), sp);
+              batchResults[idx] = sp;
+            }
+          });
+        }
+      } catch {
+        // Fallback filled deterministically below
+      }
     }
 
     // Fill remaining points with deterministic geometric corridor matching

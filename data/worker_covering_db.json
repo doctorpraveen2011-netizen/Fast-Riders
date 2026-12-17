@@ -1,0 +1,562 @@
+{
+  "shiftState": {
+    "workerId": "WRK-102",
+    "shiftName": "Morning Shift A (06:00 – 14:00)",
+    "status": "ON_SHIFT",
+    "dockAssigned": "Dock 1 & Cold Bay B",
+    "clockedInAt": "2026-12-17T10:02:30.102Z"
+  },
+  "scanHistory": [
+    {
+      "id": "SCN-50550",
+      "code": "SKU-005",
+      "scanType": "LOADING_VERIFY",
+      "matchedEntity": "Laptop 15 Pro (TK-001)",
+      "location": "A3-02",
+      "qtyVerified": 1,
+      "status": "VERIFIED",
+      "scannedBy": "Warehouse Worker",
+      "scannedAt": "2026-12-17T10:02:30.550Z"
+    },
+    {
+      "id": "SCN-901",
+      "code": "SKU-005",
+      "scanType": "PRODUCT_QR",
+      "matchedEntity": "Laptop 15\" Pro Workstation (#ORD-7842)",
+      "location": "A3-02-01",
+      "qtyVerified": 2,
+      "status": "VERIFIED",
+      "scannedBy": "Rohit Kumar",
+      "scannedAt": "2026-12-17T10:02:30.102Z"
+    },
+    {
+      "id": "SCN-902",
+      "code": "SHP-1025",
+      "scanType": "SHIPMENT_QR",
+      "matchedEntity": "Truck TRK-4587 Loading Manifest",
+      "location": "Dock 1",
+      "qtyVerified": 1,
+      "status": "VERIFIED",
+      "scannedBy": "Rohit Kumar",
+      "scannedAt": "2026-12-17T10:02:30.102Z"
+    }
+  ],
+  "inventoryAdjustments": [
+    {
+      "id": "ADJ-101",
+      "sku": "SKU-004",
+      "productName": "Fresh Tomatoes (Organic)",
+      "actionType": "REPORT_DAMAGE",
+      "qtyDelta": -12,
+      "reason": "Crate bruise during Dock 2 unloading",
+      "requestedBy": "Rohit Kumar",
+      "status": "PENDING_SUPERVISOR_APPROVAL",
+      "requestedAt": "2026-12-17T10:02:30.102Z"
+    }
+  ],
+  "inboundManifests": [
+    {
+      "id": "INB-301",
+      "truckId": "TRK-2940",
+      "vehicleNo": "GJ-01-CD-2940",
+      "supplier": "Gujarat Fresh & Cryo Farms",
+      "expectedEta": "15 mins",
+      "dock": "Cold Bay B",
+      "sku": "SKU-004",
+      "product": "Fresh Organic Produce & Cold Dairy",
+      "expectedQty": 120,
+      "expectedTempC": "4.0°C",
+      "status": "ARRIVING"
+    },
+    {
+      "id": "INB-302",
+      "truckId": "TRK-5104",
+      "vehicleNo": "KA-01-HG-5104",
+      "supplier": "Bengaluru MedTech Supplies",
+      "expectedEta": "Arrived at Gate 2",
+      "dock": "Dock 3",
+      "sku": "SKU-001",
+      "product": "Paracetamol 500mg Cartons",
+      "expectedQty": 400,
+      "expectedTempC": "21.0°C",
+      "status": "AWAITING_RECEIPT"
+    }
+  ],
+  "coldChainZones": [
+    {
+      "id": "ZONE-CRYO-A",
+      "name": "Cryo Chamber A (Vaccines & Biologics)",
+      "sensorSource": "SIMULATED_IOT_SENSOR",
+      "tempC": 3.8,
+      "humidityPct": 44,
+      "thresholdMinC": 2,
+      "thresholdMaxC": 6,
+      "status": "OPTIMAL",
+      "quarantineRecommended": false,
+      "trend": [
+        3.6,
+        3.7,
+        3.8,
+        3.9,
+        3.8,
+        3.8
+      ]
+    },
+    {
+      "id": "ZONE-CHILL-B",
+      "name": "Chiller Bay B (Fresh Produce & Dairy)",
+      "sensorSource": "SIMULATED_IOT_SENSOR",
+      "tempC": 8.9,
+      "humidityPct": 68.5,
+      "thresholdMinC": 2,
+      "thresholdMaxC": 7,
+      "status": "DEVIATION_ALERT",
+      "quarantineRecommended": true,
+      "trend": [
+        5.4,
+        6.2,
+        7.1,
+        8,
+        8.6,
+        8.9
+      ]
+    },
+    {
+      "id": "ZONE-AMB-C",
+      "name": "Controlled Ambient Storage (Pharma / Electronics)",
+      "sensorSource": "SIMULATED_IOT_SENSOR",
+      "tempC": 21.4,
+      "humidityPct": 48.2,
+      "thresholdMinC": 15,
+      "thresholdMaxC": 25,
+      "status": "OPTIMAL",
+      "quarantineRecommended": false,
+      "trend": [
+        21.1,
+        21.2,
+        21.3,
+        21.4,
+        21.4,
+        21.4
+      ]
+    }
+  ],
+  "warehouseZonesTwin": [
+    {
+      "id": "RACK-A1",
+      "label": "Rack A1 (Fast Electronics)",
+      "zone": "Storage",
+      "status": "GREEN",
+      "occupancyPct": 72,
+      "sku": "SKU-005",
+      "stock": 84,
+      "capacity": 120,
+      "tempC": 21.5
+    },
+    {
+      "id": "RACK-A2",
+      "label": "Rack A2 (LED & Hardware)",
+      "zone": "Storage",
+      "status": "GREEN",
+      "occupancyPct": 64,
+      "sku": "SKU-002",
+      "stock": 1820,
+      "capacity": 2500,
+      "tempC": 22
+    },
+    {
+      "id": "RACK-B1",
+      "label": "Rack B1 (Pharma FEFO)",
+      "zone": "Cold-Chain",
+      "status": "BLUE",
+      "occupancyPct": 81,
+      "sku": "SKU-001",
+      "stock": 2340,
+      "capacity": 2800,
+      "tempC": 3.8
+    },
+    {
+      "id": "RACK-B2",
+      "label": "Rack B2 (Organic Produce)",
+      "zone": "Cold-Chain",
+      "status": "YELLOW",
+      "occupancyPct": 91,
+      "sku": "SKU-004",
+      "stock": 68,
+      "capacity": 75,
+      "tempC": 8.9
+    },
+    {
+      "id": "AISLE-C1",
+      "label": "Aisle C1 (Forklift Corridor)",
+      "zone": "Evacuation / Transit",
+      "status": "RED",
+      "occupancyPct": 100,
+      "sku": "BLOCKED_PALLET",
+      "stock": 0,
+      "capacity": 0,
+      "tempC": 23
+    },
+    {
+      "id": "ZONE-IN",
+      "label": "Inbound Receiving Zone",
+      "zone": "Inbound Dock",
+      "status": "GREEN",
+      "occupancyPct": 48,
+      "sku": "INB-302",
+      "stock": 400,
+      "capacity": 800,
+      "tempC": 20.5
+    },
+    {
+      "id": "ZONE-OUT",
+      "label": "Outbound & Backhaul Staging",
+      "zone": "Outbound Dock 1",
+      "status": "BLUE",
+      "occupancyPct": 76,
+      "sku": "BHL-401",
+      "stock": 6,
+      "capacity": 10,
+      "tempC": 19.8
+    }
+  ],
+  "safetyChecklists": [
+    {
+      "id": "CHK-1",
+      "item": "PPE Compliance (Safety Vest, Steel-Toe Boots, Gloves)",
+      "completed": true,
+      "verifiedAt": "2026-12-17T10:02:30.102Z"
+    },
+    {
+      "id": "CHK-2",
+      "item": "Forklift / Pallet Jack Hydraulic & Brake Inspection",
+      "completed": true,
+      "verifiedAt": "2026-12-17T10:02:30.102Z"
+    },
+    {
+      "id": "CHK-3",
+      "item": "Cold Storage Thermal Suit & Door Seal Check",
+      "completed": false,
+      "verifiedAt": null
+    },
+    {
+      "id": "CHK-4",
+      "item": "Evacuation Corridor Clearance Verification",
+      "completed": false,
+      "verifiedAt": null
+    }
+  ],
+  "warehousePolicies": {
+    "fefoStrictMode": true,
+    "requireSupervisorForStockAdj": true,
+    "requireSupervisorForBackhaulDispatch": true,
+    "coldChainMaxTempC": 7,
+    "capacityAlertPct": 90
+  },
+  "backhaulWorkflowState": {
+    "BHL-TEST": {
+      "cargoVerified": true,
+      "scannedQr": true,
+      "supervisorApproved": true,
+      "driverHandoverConfirmed": true,
+      "dispatchStatus": "DISPATCH_CONFIRMED",
+      "approvedBy": "Warehouse Supervisor",
+      "dispatchedAt": "2026-12-17T10:02:30.577Z"
+    },
+    "BHL-404": {
+      "cargoVerified": true,
+      "scannedQr": false,
+      "supervisorApproved": true,
+      "driverHandoverConfirmed": false,
+      "driverInstructed": true,
+      "dispatchStatus": "DRIVER_INSTRUCTED_EN_ROUTE_TO_PICKUP",
+      "instructedAt": "2026-12-17T10:02:30.607Z",
+      "instructedBy": "Warehouse Supervisor",
+      "driverNote": "2. Google Map Detour (14.5 km): Divert via Sanand Cold Consolidation Bay instead of deadheading empty."
+    }
+  },
+  "supervisorFeedbacks": [
+    {
+      "id": "SFB-1",
+      "from": "Priya Nair (Supervisor)",
+      "note": "Zero scan discrepancies on P1 Laptop workstation dispatch (#ORD-7842).",
+      "qualityRating": "4.9/5",
+      "at": "2026-12-17T10:02:30.102Z"
+    }
+  ],
+  "acknowledgedAlerts": {
+    "ALRT-ZONE-CHILL-B": {
+      "by": "Warehouse Worker",
+      "at": "2026-12-17T10:02:30.667Z"
+    }
+  },
+  "shiftSchedule": {
+    "warehouseName": "Chennai DC (Ambattur Hub)",
+    "warehouseId": "WH-CHN-EXT",
+    "shiftLabel": "Morning Shift",
+    "shiftHours": "08:00 – 16:00",
+    "breakWindow": "12:00 – 12:30",
+    "weeklyRota": [
+      {
+        "day": "Mon",
+        "shift": "08:00 – 16:00",
+        "bay": "Dock 1 & Cold Bay B",
+        "role": "Picking / QR Verify"
+      },
+      {
+        "day": "Tue",
+        "shift": "08:00 – 16:00",
+        "bay": "Dock 1 & Cold Bay B",
+        "role": "Inbound Cold Receipt"
+      },
+      {
+        "day": "Wed",
+        "shift": "08:00 – 16:00",
+        "bay": "Backhaul Staging 2",
+        "role": "Return Load Dispatch"
+      },
+      {
+        "day": "Thu",
+        "shift": "08:00 – 16:00",
+        "bay": "Dock 1 & Cold Bay B",
+        "role": "FEFO Cycle Count"
+      },
+      {
+        "day": "Fri",
+        "shift": "08:00 – 16:00",
+        "bay": "Dock 3",
+        "role": "Outbound Dispatch"
+      }
+    ]
+  },
+  "regionalStorageSpaces": [
+    {
+      "id": "WH-PUN",
+      "region": "West Region",
+      "city": "Pune, MH",
+      "name": "Pune Fast Fulfillment Center",
+      "facilityType": "Primary Hub + Backhaul Dock",
+      "address": "Chakan MIDC Phase 2, Pune - 410501",
+      "lat": 18.5204,
+      "lng": 73.8567,
+      "distanceFromPrimaryKm": 0,
+      "driveEta": "Primary Base",
+      "totalSqFt": 85000,
+      "totalPallets": 1800,
+      "usedPallets": 1368,
+      "ambientFreePallets": 265,
+      "coldFreePallets": 82,
+      "hazmatFreePallets": 45,
+      "returnStagingBaysFree": 40,
+      "docksCount": 6,
+      "clearHeightFt": 36,
+      "forkliftsAvailable": 14,
+      "coldTempBandC": "2°C – 6°C",
+      "manager": "Ananya Sen (Lead Supervisor)",
+      "phone": "+91 20 6710 4400",
+      "supportedCorridors": [
+        "Pune ↔ Mumbai",
+        "Pune ↔ Nashik"
+      ]
+    },
+    {
+      "id": "WH-BOM",
+      "region": "West Region",
+      "city": "Mumbai, MH",
+      "name": "Mumbai Western Port Depot",
+      "facilityType": "Port Export & Overflow Vault",
+      "address": "Bhiwandi Logistics Park, Zone 4, Thane - 421302",
+      "lat": 19.076,
+      "lng": 72.8777,
+      "distanceFromPrimaryKm": 148,
+      "driveEta": "2h 40m",
+      "totalSqFt": 165000,
+      "totalPallets": 3600,
+      "usedPallets": 3276,
+      "ambientFreePallets": 190,
+      "coldFreePallets": 64,
+      "hazmatFreePallets": 42,
+      "returnStagingBaysFree": 28,
+      "docksCount": 12,
+      "clearHeightFt": 42,
+      "forkliftsAvailable": 26,
+      "coldTempBandC": "2°C – 5°C",
+      "manager": "Sneha Kadam",
+      "phone": "+91 22 4190 2200",
+      "supportedCorridors": [
+        "Mumbai ↔ Pune",
+        "Mumbai ↔ Surat"
+      ]
+    },
+    {
+      "id": "WH-BLR",
+      "region": "South Region",
+      "city": "Bengaluru, KA",
+      "name": "Bengaluru Tech Logistics Hub",
+      "facilityType": "Automated Sort & Cryo Hub",
+      "address": "Nelamangala Industrial Corridor, NH-48, Bengaluru - 562123",
+      "lat": 12.9716,
+      "lng": 77.5946,
+      "distanceFromPrimaryKm": 842,
+      "driveEta": "13h 15m",
+      "totalSqFt": 130000,
+      "totalPallets": 2800,
+      "usedPallets": 2184,
+      "ambientFreePallets": 360,
+      "coldFreePallets": 156,
+      "hazmatFreePallets": 52,
+      "returnStagingBaysFree": 48,
+      "docksCount": 10,
+      "clearHeightFt": 40,
+      "forkliftsAvailable": 21,
+      "coldTempBandC": "2°C – 6°C",
+      "manager": "Rameshwar Gowda",
+      "phone": "+91 80 4910 8800",
+      "supportedCorridors": [
+        "Bengaluru ↔ Chennai",
+        "Bengaluru ↔ Hosur"
+      ]
+    },
+    {
+      "id": "WH-CHN-EXT",
+      "region": "South Region",
+      "city": "Chennai, TN",
+      "name": "Chennai Ambattur Backhaul & Port Annex",
+      "facilityType": "Regional Return Consolidation Bay",
+      "address": "Ambattur Industrial Estate, Phase 3, Chennai - 600058",
+      "lat": 13.0827,
+      "lng": 80.2707,
+      "distanceFromPrimaryKm": 1180,
+      "driveEta": "18h 30m",
+      "totalSqFt": 92000,
+      "totalPallets": 1950,
+      "usedPallets": 1248,
+      "ambientFreePallets": 472,
+      "coldFreePallets": 120,
+      "hazmatFreePallets": 60,
+      "returnStagingBaysFree": 50,
+      "docksCount": 9,
+      "clearHeightFt": 38,
+      "forkliftsAvailable": 16,
+      "coldTempBandC": "2°C – 7°C",
+      "manager": "Karthik Subramanian",
+      "phone": "+91 44 2625 9100",
+      "supportedCorridors": [
+        "Chennai ↔ Bengaluru"
+      ]
+    },
+    {
+      "id": "WH-HYD",
+      "region": "Deccan Region",
+      "city": "Hyderabad, TS",
+      "name": "Hyderabad Central Transit Hub",
+      "facilityType": "Cross-Dock & Transit Storage",
+      "address": "Shamshabad Aero Logistics Park, Hyderabad - 501218",
+      "lat": 17.385,
+      "lng": 78.4867,
+      "distanceFromPrimaryKm": 560,
+      "driveEta": "9h 05m",
+      "totalSqFt": 110000,
+      "totalPallets": 2300,
+      "usedPallets": 1656,
+      "ambientFreePallets": 424,
+      "coldFreePallets": 115,
+      "hazmatFreePallets": 55,
+      "returnStagingBaysFree": 50,
+      "docksCount": 7,
+      "clearHeightFt": 36,
+      "forkliftsAvailable": 15,
+      "coldTempBandC": "4°C – 8°C",
+      "manager": "Praveen Reddy",
+      "phone": "+91 40 2340 7711",
+      "supportedCorridors": [
+        "Hyderabad ↔ Nagpur",
+        "Hyderabad ↔ Pune"
+      ]
+    },
+    {
+      "id": "WH-DEL",
+      "region": "North Region",
+      "city": "Delhi, DL",
+      "name": "Delhi Northern Fulfillment Hub",
+      "facilityType": "Northern Cold & Pharma Vault",
+      "address": "Kapashera Industrial Area, Sector 22, New Delhi - 110037",
+      "lat": 28.6139,
+      "lng": 77.209,
+      "distanceFromPrimaryKm": 1420,
+      "driveEta": "21h 45m",
+      "totalSqFt": 140000,
+      "totalPallets": 3000,
+      "usedPallets": 2310,
+      "ambientFreePallets": 440,
+      "coldFreePallets": 145,
+      "hazmatFreePallets": 60,
+      "returnStagingBaysFree": 45,
+      "docksCount": 8,
+      "clearHeightFt": 38,
+      "forkliftsAvailable": 18,
+      "coldTempBandC": "2°C – 6°C",
+      "manager": "Virender Sharma",
+      "phone": "+91 11 2890 4401",
+      "supportedCorridors": [
+        "Delhi NCR ↔ Jaipur",
+        "Delhi NCR ↔ Nagpur"
+      ]
+    },
+    {
+      "id": "WH-AMD-EXT",
+      "region": "Gujarat Corridor",
+      "city": "Ahmedabad, GJ",
+      "name": "Ahmedabad Sanand Cold & Agro Vault",
+      "facilityType": "Cold Produce & FMCG Overflow",
+      "address": "Sanand GIDC Phase 2, Ahmedabad - 382110",
+      "lat": 22.9901,
+      "lng": 72.3806,
+      "distanceFromPrimaryKm": 665,
+      "driveEta": "10h 45m",
+      "totalSqFt": 74000,
+      "totalPallets": 1520,
+      "usedPallets": 988,
+      "ambientFreePallets": 320,
+      "coldFreePallets": 140,
+      "hazmatFreePallets": 32,
+      "returnStagingBaysFree": 40,
+      "docksCount": 6,
+      "clearHeightFt": 34,
+      "forkliftsAvailable": 12,
+      "coldTempBandC": "2°C – 6°C",
+      "manager": "Harshvardhan Desai",
+      "phone": "+91 79 2658 4120",
+      "supportedCorridors": [
+        "Ahmedabad ↔ Surat",
+        "Surat ↔ Mumbai"
+      ]
+    }
+  ],
+  "storageReservations": [
+    {
+      "id": "STG-50657",
+      "hubId": "WH-PUN",
+      "hubName": "Pune Fast Fulfillment Center",
+      "region": "West Region",
+      "zoneType": "COLD",
+      "action": "RELEASE",
+      "pallets": 10,
+      "note": "RELEASE 10 COLD pallets",
+      "by": "Warehouse Worker",
+      "at": "2026-12-17T10:02:30.657Z"
+    },
+    {
+      "id": "STG-50636",
+      "hubId": "WH-PUN",
+      "hubName": "Pune Fast Fulfillment Center",
+      "region": "West Region",
+      "zoneType": "COLD",
+      "action": "RESERVE",
+      "pallets": 10,
+      "note": "RESERVE 10 COLD pallets",
+      "by": "Warehouse Worker",
+      "at": "2026-12-17T10:02:30.636Z"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { subscribeRealtimeEvent } from '../../services/realtimeEventBus';
 import {
   FileText,
   ShieldCheck,
@@ -25,7 +26,8 @@ import {
   AlertCircle,
   Hash,
   Eye,
-  RefreshCw
+  RefreshCw,
+  Cloud,
 } from 'lucide-react';
 import { useSystemState } from '../../context/SystemStateContext';
 import {
@@ -74,6 +76,9 @@ export function ReportsView() {
 
   useEffect(() => {
     fetchReports();
+    return subscribeRealtimeEvent('REPORT_GENERATED', () => {
+      fetchReports();
+    });
   }, [fetchReports]);
 
   // Filter reports based on prediction category, preference category, and search query
@@ -279,8 +284,54 @@ export function ReportsView() {
           </p>
         </div>
 
-        {/* Quick Audit Metrics */}
-        <div className="flex items-center gap-3">
+        {/* Quick Audit Metrics + PDF/CSV Export */}
+        <div className="flex flex-wrap items-center gap-2">
+          {activeReport && (
+            <>
+              <button
+                onClick={() => {
+                  window.open(`/api/reports/${activeReport.reportId}/export?format=pdf`, '_blank');
+                  showToast(`Downloading ${activeReport.reportId} PDF report...`, 'success');
+                }}
+                className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow-2xs flex items-center gap-1 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download PDF</span>
+              </button>
+              <button
+                onClick={() => {
+                  window.open(`/api/reports/${activeReport.reportId}/export?format=csv`, '_blank');
+                  showToast(`Downloading ${activeReport.reportId} CSV spreadsheet...`, 'success');
+                }}
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-2xs flex items-center gap-1 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download CSV</span>
+              </button>
+            </>
+          )}
+          <button
+            onClick={async () => {
+              try {
+                const res = await fetch('/api/cloud/aws/s3-sync', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'x-user-role': 'admin' },
+                  body: JSON.stringify({ objectCount: reports.length, label: 'Evidence & Chat Reports Vault Sync' }),
+                });
+                if (res.ok) {
+                  const d = await res.json();
+                  showToast(`Synced ${d.syncJob.objectsSynced} reports to ${d.syncJob.mode} (SHA-256: ${d.syncJob.sha256Digest.slice(0, 10)}...)`, 'success');
+                }
+              } catch {
+                showToast('S3 vault sync fallback logged locally', 'info');
+              }
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#123670] hover:bg-blue-900 text-white rounded-lg shadow-2xs text-xs font-bold cursor-pointer transition-colors"
+            title="Archive all verified evidence and LLM conversation reports to AWS S3 + KMS vault"
+          >
+            <Cloud className="w-3.5 h-3.5 text-sky-200" />
+            <span>Sync AWS S3 Vault</span>
+          </button>
           <div className="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-lg shadow-2xs text-xs">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span className="font-semibold text-slate-700">Audit Node:</span>

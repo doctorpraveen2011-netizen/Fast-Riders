@@ -63,34 +63,6 @@
   ],
   "WORKER_TASKS": [
     {
-      "id": "TK-008",
-      "type": "Picking",
-      "location": "A1-02-03",
-      "priority": "High",
-      "status": "Pending",
-      "sku": "SKU-003",
-      "product": "Organic Basmati Rice 5kg",
-      "orderId": "#ORD-8826",
-      "qty": 1,
-      "batch": "BAT-2026-SKU-003",
-      "dock": "Dock 1",
-      "barcode": "BC-93418719172"
-    },
-    {
-      "id": "TK-007",
-      "type": "Picking",
-      "location": "A1-02-03",
-      "priority": "High",
-      "status": "Pending",
-      "sku": "SKU-006",
-      "product": "Smart Watch Series 9",
-      "orderId": "#ORD-2424",
-      "qty": 1,
-      "batch": "BAT-2026-SKU-006",
-      "dock": "Dock 1",
-      "barcode": "BC-93418713225"
-    },
-    {
       "id": "TK-9001",
       "type": "Picking",
       "location": "A3-02-01",
@@ -103,7 +75,7 @@
         "y": 190
       },
       "priority": "P1",
-      "status": "COMPLETED",
+      "status": "IN_PROGRESS",
       "sku": "SKU-501",
       "product": "Laptop 15\" Pro Workstation",
       "orderId": "ORD-9001",
@@ -117,8 +89,24 @@
       "barcode": "SKU-501",
       "packageId": "PKG-9001",
       "slaDeadline": "12 min remaining",
-      "startedAt": "10:42 AM",
-      "completedAt": "2026-10-31T02:50:45.995Z"
+      "startedAt": "10:42 AM"
+    },
+    {
+      "id": "TK-008",
+      "type": "Picking",
+      "location": "A1-02-03",
+      "priority": "High",
+      "status": "COMPLETED",
+      "sku": "SKU-003",
+      "product": "Organic Basmati Rice 5kg",
+      "orderId": "#ORD-8826",
+      "qty": 1,
+      "batch": "BAT-2026-SKU-003",
+      "dock": "Dock 1",
+      "barcode": "BC-93418719172",
+      "updatedAt": "2026-12-16T19:19:57.597Z",
+      "completionEvidence": "Seal & Quantity Verified",
+      "completedAt": "2026-12-16T19:19:57.597Z"
     },
     {
       "id": "TK-001",
@@ -150,119 +138,89 @@
       "completedAt": "2026-10-31T01:57:24.603Z"
     },
     {
-      "id": "TK-002",
+      "id": "TK-DC-201",
+      "type": "Picking",
+      "location": "A1-04-02",
+      "priority": "High",
+      "status": "ASSIGNED",
+      "sku": "SKU-DC-101",
+      "product": "adidas Brazuca 2017 Official Match Ball",
+      "category": "baseball & softball",
+      "orderId": "#ORD-DLV-101",
+      "qty": 2,
+      "assignedWorkerId": "WRK-102",
+      "assignedWorkerName": "Rohit Kumar",
+      "slaDeadline": "15 mins",
+      "truckId": "TRK-4587",
+      "datasetOrigin": "HuggingFace harisss/Supplychain"
+    },
+    {
+      "id": "TK-DC-202",
       "type": "Packing",
-      "location": "B3-12-01",
-      "zone": "Zone B",
-      "aisle": "B3",
-      "rack": "12",
-      "bin": "01",
-      "floorCoords": {
-        "x": 540,
-        "y": 390
-      },
-      "priority": "P0",
-      "status": "COMPLETED",
-      "sku": "SKU-002",
-      "product": "LED TV 55\" 4K Smart Display",
-      "orderId": "#ORD-7839",
-      "shipmentId": "TRK-2940",
-      "assignedWorkerId": "WRK-102",
-      "assignedWorkerName": "Rohit Kumar",
-      "warehouseId": "WH-PUNE-01",
-      "qty": 1,
-      "batch": "BAT-2026-B9",
-      "dock": "Dock 2",
-      "barcode": "BC-89012345002",
-      "packageId": "PKG-7831",
-      "slaDeadline": "Today, 11:45 AM (P0 Critical)",
-      "startedAt": "2026-10-31T01:57:24.597Z",
-      "completedAt": "2026-10-31T01:57:24.613Z"
-    },
-    {
-      "id": "TK-003",
-      "type": "Loading",
-      "location": "Dock 1",
-      "zone": "Zone D",
-      "aisle": "D1",
-      "rack": "Dock 1",
-      "bin": "Bay 1",
-      "floorCoords": {
-        "x": 610,
-        "y": 550
-      },
-      "priority": "P1",
-      "status": "Completed",
-      "sku": "SKU-005",
-      "product": "Consolidated Pallet #PL-45 (ORD-7842)",
-      "orderId": "#ORD-7842",
-      "shipmentId": "TRK-4587",
-      "assignedWorkerId": "WRK-102",
-      "assignedWorkerName": "Rohit Kumar",
-      "warehouseId": "WH-PUNE-01",
-      "qty": 1,
-      "batch": "MANIFEST-TRK-4587",
-      "dock": "Dock 1",
-      "barcode": "BC-89012345099",
-      "packageId": "PKG-7842-1",
-      "slaDeadline": "Today, 01:15 PM"
-    },
-    {
-      "id": "TK-004",
-      "type": "Picking",
-      "location": "A3-01-02",
-      "zone": "Zone A",
-      "aisle": "A3",
-      "rack": "01",
-      "bin": "02",
-      "floorCoords": {
-        "x": 260,
-        "y": 450
-      },
-      "priority": "P2",
-      "status": "COMPLETED",
-      "sku": "SKU-001",
-      "product": "Paracetamol 500mg (10 boxes)",
-      "orderId": "#ORD-7838",
-      "shipmentId": "TRK-1024",
-      "assignedWorkerId": "WRK-102",
-      "assignedWorkerName": "Rohit Kumar",
-      "warehouseId": "WH-PUNE-01",
-      "qty": 10,
-      "batch": "BAT-2026-P500",
-      "dock": "Dock 3",
-      "barcode": "BC-89012345001",
-      "packageId": "PKG-7838",
-      "slaDeadline": "Today, 02:30 PM",
-      "startedAt": "2026-10-31T02:00:38.036Z"
-    },
-    {
-      "id": "TK-005",
-      "type": "Picking",
-      "location": "B2-07-04",
-      "zone": "Zone B",
-      "aisle": "B2",
-      "rack": "07",
-      "bin": "04",
-      "floorCoords": {
-        "x": 420,
-        "y": 510
-      },
-      "priority": "P3",
-      "status": "IN_PROGRESS",
-      "sku": "SKU-003",
-      "product": "Premium Basmati Rice 5kg Bag",
-      "orderId": "#ORD-7843",
-      "shipmentId": "TRK-3919",
+      "location": "B2-01-05",
+      "priority": "High",
+      "status": "ASSIGNED",
+      "sku": "SKU-DC-102",
+      "product": "The North Face Women's Recon Backpack",
+      "category": "hunting & shooting",
+      "orderId": "#ORD-DLV-102",
+      "qty": 4,
       "assignedWorkerId": "WRK-103",
       "assignedWorkerName": "Vikas Patil",
-      "warehouseId": "WH-PUNE-01",
-      "qty": 2,
-      "batch": "BAT-2026-R5K",
-      "dock": "Dock 2",
-      "barcode": "BC-89012345003",
-      "packageId": "PKG-7843",
-      "slaDeadline": "Today, 04:00 PM"
+      "slaDeadline": "30 mins",
+      "truckId": "TRK-2940",
+      "datasetOrigin": "HuggingFace harisss/Supplychain"
+    },
+    {
+      "id": "TK-DC-203",
+      "type": "Loading",
+      "location": "C1-03-01",
+      "priority": "Medium",
+      "status": "ASSIGNED",
+      "sku": "SKU-DC-103",
+      "product": "adidas Kids' RG III Mid Football Cleat",
+      "category": "featured shops",
+      "orderId": "#ORD-DLV-103",
+      "qty": 6,
+      "assignedWorkerId": "WRK-102",
+      "assignedWorkerName": "Rohit Kumar",
+      "slaDeadline": "45 mins",
+      "truckId": "TRK-7715",
+      "datasetOrigin": "HuggingFace harisss/Supplychain"
+    },
+    {
+      "id": "TK-DC-204",
+      "type": "Quality Inspection",
+      "location": "Dock 1",
+      "priority": "Medium",
+      "status": "Pending",
+      "sku": "SKU-DC-104",
+      "product": "Under Armour Men's Compression EV SL Slide",
+      "category": "electronics",
+      "orderId": "#ORD-DLV-104",
+      "qty": 8,
+      "assignedWorkerId": "WRK-103",
+      "assignedWorkerName": "Vikas Patil",
+      "slaDeadline": "60 mins",
+      "truckId": "TRK-2240",
+      "datasetOrigin": "HuggingFace harisss/Supplychain"
+    },
+    {
+      "id": "TK-DC-205",
+      "type": "Cross-Dock",
+      "location": "Cold Bay B",
+      "priority": "Medium",
+      "status": "Pending",
+      "sku": "SKU-DC-105",
+      "product": "Pelican Sunstream 100 Kayak",
+      "category": "water sports",
+      "orderId": "#ORD-DLV-105",
+      "qty": 10,
+      "assignedWorkerId": "WRK-102",
+      "assignedWorkerName": "Rohit Kumar",
+      "slaDeadline": "75 mins",
+      "truckId": "TRK-5104",
+      "datasetOrigin": "HuggingFace harisss/Supplychain"
     }
   ],
   "WORKER_ISSUES": [
@@ -294,114 +252,6 @@
   ],
   "ORDERS": [
     {
-      "id": "#ORD-8826",
-      "customer": "Praveen",
-      "customerPhone": "+91 98221 00412",
-      "deliveryAddress": "Flat 402, Rohan Heights, Viman Nagar, Pune, MH - 411014",
-      "priority": "P1 Urgent",
-      "status": "In-Transit / Packed",
-      "eta": "Apr 26, 11:21",
-      "product": "Organic Basmati Rice 5kg",
-      "sku": "SKU-003",
-      "price": 850,
-      "qty": 1,
-      "subtotal": 850,
-      "gst": 153,
-      "expressFee": 250,
-      "totalAmount": 1253,
-      "value": "₹ 1,253",
-      "paymentMethod": "UPI (Axis Bank AutoPay)",
-      "paymentStatus": "Paid & Authorized",
-      "warehouse": "Pune Hub - Dock 1",
-      "trackingId": "TRK-4587",
-      "packageId": "PKG-7139",
-      "carrier": "FastLogix Express",
-      "driver": "Amit Deshmukh",
-      "driverPhone": "+91 98230 45871",
-      "vehicle": "MH-12-AB-4587",
-      "tareWeight": "3.45 kg",
-      "sha256Proof": "8f4a19c0b11234567890abcdef1234567890abcdef1234567890abcdef39b1a",
-      "onTimeProbability": 96.5,
-      "date": "Apr 26, 2026",
-      "timeline": [
-        {
-          "step": "Order Confirmed",
-          "time": "12:30 PM",
-          "completed": true
-        },
-        {
-          "step": "Packed & Weighed (Dock 1)",
-          "time": "12:45 PM",
-          "completed": true
-        },
-        {
-          "step": "Dispatched via FastLogix",
-          "time": "1:10 PM",
-          "completed": true
-        },
-        {
-          "step": "Out for Delivery (Corridor)",
-          "time": "ETA 35m",
-          "completed": false,
-          "current": true
-        }
-      ]
-    },
-    {
-      "id": "#ORD-2424",
-      "customer": "Praveen",
-      "customerPhone": "+91 98221 00412",
-      "deliveryAddress": "Flat 402, Rohan Heights, Viman Nagar, Pune, MH - 411014",
-      "priority": "P1 Urgent",
-      "status": "In-Transit / Packed",
-      "eta": "Apr 26, 11:21",
-      "product": "Smart Watch Series 9",
-      "sku": "SKU-006",
-      "price": 12999,
-      "qty": 1,
-      "subtotal": 12999,
-      "gst": 2340,
-      "expressFee": 250,
-      "totalAmount": 15589,
-      "value": "₹ 15,589",
-      "paymentMethod": "UPI (Axis Bank AutoPay)",
-      "paymentStatus": "Paid & Authorized",
-      "warehouse": "Pune Hub - Dock 1",
-      "trackingId": "TRK-4587",
-      "packageId": "PKG-5227",
-      "carrier": "FastLogix Express",
-      "driver": "Amit Deshmukh",
-      "driverPhone": "+91 98230 45871",
-      "vehicle": "MH-12-AB-4587",
-      "tareWeight": "3.45 kg",
-      "sha256Proof": "8f4a19c0b11234567890abcdef1234567890abcdef1234567890abcdef39b1a",
-      "onTimeProbability": 96.5,
-      "date": "Apr 26, 2026",
-      "timeline": [
-        {
-          "step": "Order Confirmed",
-          "time": "12:30 PM",
-          "completed": true
-        },
-        {
-          "step": "Packed & Weighed (Dock 1)",
-          "time": "12:45 PM",
-          "completed": true
-        },
-        {
-          "step": "Dispatched via FastLogix",
-          "time": "1:10 PM",
-          "completed": true
-        },
-        {
-          "step": "Out for Delivery (Corridor)",
-          "time": "ETA 35m",
-          "completed": false,
-          "current": true
-        }
-      ]
-    },
-    {
       "id": "ORD-9001",
       "customer": "Enterprise Client (Praveen)",
       "destination": "Pune Tech Zone, MH",
@@ -410,13 +260,12 @@
       "qty": 2,
       "orderDate": "2026-04-26",
       "slaDeadline": "12 min remaining",
-      "status": "Packed",
+      "status": "Picking",
       "carrier": "FastLogix Express",
       "trackingId": "TRK-4587",
       "priority": "P1 Very High",
       "priorityTier": "P1",
-      "warehouse": "WH-PUNE-01",
-      "driver": "Amit Deshmukh"
+      "warehouse": "WH-PUNE-01"
     },
     {
       "id": "#ORD-7842",
@@ -424,7 +273,7 @@
       "customerPhone": "+91 98221 00412",
       "deliveryAddress": "Flat 402, Rohan Heights, Viman Nagar, Pune, MH - 411014",
       "priority": "P1 Urgent",
-      "status": "Packed",
+      "status": "Delivered (OTP Verified)",
       "eta": "Apr 26, 12:30",
       "product": "Laptop 15\" Pro",
       "sku": "SKU-005",
@@ -434,180 +283,154 @@
       "packageId": "PKG-7842-1",
       "carrier": "FastLogix",
       "onTimeProbability": 94.8,
-      "driver": "Amit Deshmukh"
+      "driver": "Suresh Patil",
+      "barcodeVerified": true,
+      "barcodeVerifiedAt": "2026-12-17T06:49:05.178Z",
+      "otpVerified": true,
+      "otpVerifiedAt": "2026-12-17T06:50:01.444Z"
     },
     {
-      "id": "#ORD-7841",
-      "customer": "Amit Patel",
-      "customerPhone": "+91 98791 22340",
-      "deliveryAddress": "B-12 Navrangpura, Ahmedabad, GJ - 380009",
-      "priority": "P3 Time-Sensitive",
-      "status": "In Transit",
-      "eta": "Apr 26, 16:20",
-      "product": "Rice 5kg & Groceries",
-      "sku": "SKU-003",
-      "value": "₹ 1,840",
-      "warehouse": "Mumbai Hub",
+      "id": "#ORD-DLV-101",
+      "customer": "Praveen",
+      "priority": "P1 Urgent",
+      "status": "Delayed in Corridor",
+      "eta": "47h 53m",
+      "product": "adidas Brazuca 2017 Official Match Ball",
+      "sku": "SKU-DC-101",
+      "value": "₹ 104,928",
+      "warehouse": "Gurgaon Bilaspur HB",
       "trackingId": "TRK-2940",
-      "packageId": "PKG-7841-1",
-      "carrier": "BlueDart Logistics",
-      "onTimeProbability": 91.2
+      "carrier": "Delhivery (FTL)",
+      "date": "2018-09-25",
+      "datasetOrigin": "HuggingFace DataCo + Kaggle Delhivery"
     },
     {
-      "id": "#ORD-7840",
-      "customer": "Neha Gupta",
-      "customerPhone": "+91 98110 55621",
-      "deliveryAddress": "Sector 62, Noida, UP - 201301",
-      "priority": "P2 High-Value",
-      "status": "Picking",
-      "eta": "Apr 26, 18:45",
-      "product": "Smart Watch Series 9",
-      "sku": "SKU-006",
-      "value": "₹ 12,999",
-      "warehouse": "Delhi Hub",
-      "trackingId": "TRK-8812",
-      "packageId": "PKG-7840-1",
-      "carrier": "Delhivery Secure",
-      "onTimeProbability": 95
+      "id": "#ORD-DLV-102",
+      "customer": "Enterprise Client (Fan Shop)",
+      "priority": "P1 Urgent",
+      "status": "Delayed in Corridor",
+      "eta": "46h 55m",
+      "product": "The North Face Women's Recon Backpack",
+      "sku": "SKU-DC-102",
+      "value": "₹ 104,936",
+      "warehouse": "Gurgaon Bilaspur HB",
+      "trackingId": "TRK-7715",
+      "carrier": "Delhivery (FTL)",
+      "date": "2018-09-30",
+      "datasetOrigin": "HuggingFace DataCo + Kaggle Delhivery"
     },
     {
-      "id": "#ORD-7839",
-      "customer": "Vikram Singh",
-      "customerPhone": "+91 94140 88219",
-      "deliveryAddress": "Civil Lines, Jaipur, RJ - 302006",
-      "priority": "P4 Standard",
-      "status": "Dispatched",
-      "eta": "Apr 27, 10:15",
-      "product": "LED Bulb 9W (Pack of 4)",
-      "sku": "SKU-002",
-      "value": "₹ 799",
-      "warehouse": "Delhi Hub",
-      "trackingId": "TRK-1049",
-      "packageId": "PKG-7839-1",
-      "carrier": "Ecom Express",
-      "onTimeProbability": 97.4
+      "id": "#ORD-DLV-103",
+      "customer": "Enterprise Client (Apparel)",
+      "priority": "P1 Urgent",
+      "status": "Delayed in Corridor",
+      "eta": "45h 47m",
+      "product": "adidas Kids' RG III Mid Football Cleat",
+      "sku": "SKU-DC-103",
+      "value": "₹ 105,456",
+      "warehouse": "Bangalore Nelmngla H",
+      "trackingId": "TRK-2240",
+      "carrier": "Delhivery (FTL)",
+      "date": "2018-09-20",
+      "datasetOrigin": "HuggingFace DataCo + Kaggle Delhivery"
     },
     {
-      "id": "#ORD-7838",
-      "customer": "Simran Kaur",
-      "customerPhone": "+91 98880 11928",
-      "deliveryAddress": "Phase 7, Mohali, PB - 160062",
-      "priority": "Critical Emergency",
-      "status": "Packed",
-      "eta": "Apr 26, 11:05",
-      "product": "Emergency Medical Oxygen Sensor & Paracetamol",
-      "sku": "SKU-001",
-      "value": "₹ 18,500",
-      "warehouse": "Delhi Hub",
-      "trackingId": "TRK-9901",
-      "packageId": "PKG-7838-1",
-      "carrier": "FastLogix Critical Ambulance Corridor",
-      "onTimeProbability": 99.8
+      "id": "#ORD-DLV-104",
+      "customer": "Enterprise Client (Footwear)",
+      "priority": "P1 Urgent",
+      "status": "Delayed in Corridor",
+      "eta": "41h 19m",
+      "product": "Under Armour Men's Compression EV SL Slide",
+      "sku": "SKU-DC-104",
+      "value": "₹ 89,768",
+      "warehouse": "Gurgaon Bilaspur HB",
+      "trackingId": "TRK-3721",
+      "carrier": "Delhivery (FTL)",
+      "date": "2018-09-29",
+      "datasetOrigin": "HuggingFace DataCo + Kaggle Delhivery"
+    },
+    {
+      "id": "#ORD-DLV-105",
+      "customer": "Enterprise Client (Fan Shop)",
+      "priority": "P1 Urgent",
+      "status": "Delayed in Corridor",
+      "eta": "37h 56m",
+      "product": "Pelican Sunstream 100 Kayak",
+      "sku": "SKU-DC-105",
+      "value": "₹ 82,298",
+      "warehouse": "Gurgaon Bilaspur HB",
+      "trackingId": "TRK-5104",
+      "carrier": "Delhivery (FTL)",
+      "date": "2018-09-23",
+      "datasetOrigin": "HuggingFace DataCo + Kaggle Delhivery"
+    },
+    {
+      "id": "#ORD-DLV-106",
+      "customer": "Enterprise Client (Outdoors)",
+      "priority": "P1 Urgent",
+      "status": "Delayed in Corridor",
+      "eta": "30h 58m",
+      "product": "Team Golf Tennessee Volunteers Putter Grip",
+      "sku": "SKU-DC-106",
+      "value": "₹ 73,342",
+      "warehouse": "Pune Tathawde H",
+      "trackingId": "TRK-6182",
+      "carrier": "Delhivery (FTL)",
+      "date": "2018-10-02",
+      "datasetOrigin": "HuggingFace DataCo + Kaggle Delhivery"
+    },
+    {
+      "id": "#ORD-DLV-107",
+      "customer": "Enterprise Client (Fan Shop)",
+      "priority": "P1 Urgent",
+      "status": "Delayed in Corridor",
+      "eta": "30h 54m",
+      "product": "The North Face Women's Recon Backpack",
+      "sku": "SKU-DC-107",
+      "value": "₹ 71,557",
+      "warehouse": "Gurgaon Bilaspur HB",
+      "trackingId": "TRK-7890",
+      "carrier": "Delhivery (FTL)",
+      "date": "2018-09-12",
+      "datasetOrigin": "HuggingFace DataCo + Kaggle Delhivery"
+    },
+    {
+      "id": "#ORD-DLV-108",
+      "customer": "Enterprise Client (Fitness)",
+      "priority": "P1 Urgent",
+      "status": "Delayed in Corridor",
+      "eta": "28h 54m",
+      "product": "Diamondback Boys' Insight 24 Performance Hybr",
+      "sku": "SKU-DC-108",
+      "value": "₹ 71,517",
+      "warehouse": "Bhiwandi Mankoli HB",
+      "trackingId": "TRK-8410",
+      "carrier": "Delhivery (FTL)",
+      "date": "2018-09-20",
+      "datasetOrigin": "HuggingFace DataCo + Kaggle Delhivery"
     }
   ],
   "SHIPMENTS": [
     {
-      "id": "TRK-2940",
-      "trackingNumber": "SHP-1026",
-      "status": "In Transit",
-      "priority": "P3 Time-Sensitive",
-      "driver": "Mahesh Verma",
-      "driverPhone": "+91 98791 00294",
-      "vehicle": "GJ-01-CD-2940",
-      "carrier": "BlueDart Logistics",
-      "currentLocation": "Surat Express Corridor, GJ",
-      "currentWaypoint": "Vapi toll plaza",
-      "coordinates": {
-        "lat": 20.37,
-        "lng": 72.91
-      },
-      "lastUpdate": "3m ago (Live Telemetry Connected)",
-      "eta": "4h 10m (On Schedule)",
-      "baselineEta": "Apr 26, 16:30",
-      "revisedEta": "Apr 26, 16:20",
-      "routeProgress": 72,
-      "origin": {
-        "name": "Surat Central Bay",
-        "city": "Surat",
-        "lat": 21.1702,
-        "lng": 72.8311
-      },
-      "destination": {
-        "name": "Mumbai Freight Corridor",
-        "city": "Mumbai",
-        "lat": 19.076,
-        "lng": 72.8777
-      },
-      "associatedOrder": "#ORD-7841",
-      "productName": "Fresh Organic Produce & Cold Dairy",
-      "speedKmH": 68,
-      "heading": "S",
-      "temperature": "4.2°C (Optimal)",
-      "engineTemp": "24.1°C",
-      "humidity": "45.2%",
-      "cargoLoadPct": 94,
-      "warningsCount": 0,
-      "geofenceStatus": "On Track",
-      "delayReason": "None (Smooth Flow)",
-      "routeCoords": [
-        [
-          21.1702,
-          72.8311
-        ],
-        [
-          20.95,
-          72.92
-        ],
-        [
-          20.61,
-          72.93
-        ],
-        [
-          20.37,
-          72.91
-        ],
-        [
-          20.15,
-          72.9
-        ],
-        [
-          19.82,
-          72.88
-        ],
-        [
-          19.38,
-          72.85
-        ],
-        [
-          19.24,
-          72.86
-        ],
-        [
-          19.076,
-          72.8777
-        ]
-      ]
-    },
-    {
       "id": "TRK-4587",
       "trackingNumber": "SHP-1025",
-      "status": "Stopped / Emergency Breakdown",
+      "status": "Accident SOS — Hospital Alerted",
       "priority": "P1 Urgent",
-      "driver": "Amit Deshmukh",
-      "driverPhone": "+91 98220 33411",
+      "driver": "Suresh Patil",
+      "driverPhone": "+91 98221 77823",
       "vehicle": "MH-12-AB-4587",
       "carrier": "FastLogix Express",
-      "currentLocation": "Khopoli Ghat (NH-48 KM 74)",
-      "currentWaypoint": "Khopoli Ghat Section",
+      "currentLocation": "Khalapur Toll Plaza",
+      "currentWaypoint": "Viman Nagar Delivery Destination (Praveen)",
       "coordinates": {
-        "lat": 18.54403021019818,
-        "lng": 73.8113874633984
+        "lat": 18.5679,
+        "lng": 73.9143
       },
-      "lastUpdate": "Just now (Vehicle Stopped)",
-      "eta": "Delivered at Doorstep",
+      "lastUpdate": "Just now (Live GPS • REALTIME_ACTION_TRACKER ±3.2m)",
+      "eta": "2h 45m (Delayed)",
       "baselineEta": "Apr 26, 11:30",
       "revisedEta": "Apr 26, 12:30",
-      "routeProgress": 100,
+      "routeProgress": 48,
       "origin": {
         "name": "Mumbai Port Hub",
         "city": "Mumbai",
@@ -615,15 +438,15 @@
         "lng": 72.8777
       },
       "destination": {
-        "name": "Praveen (Home Delivery)",
+        "name": "Flat 402, Rohan Heights, Viman Nagar, Pune, MH - 411014",
         "city": "Pune",
         "lat": 18.5204,
         "lng": 73.8567
       },
       "associatedOrder": "#ORD-7842",
       "productName": "Laptop 15\" Pro & Urgent Medical Kit",
-      "speedKmH": 0,
-      "heading": "SE",
+      "speedKmH": 28,
+      "heading": 85,
       "temperature": "21.4°C (Optimal)",
       "engineTemp": "28.4°C",
       "humidity": "58.0%",
@@ -661,754 +484,1768 @@
           73.8567
         ]
       ],
-      "driverLicense": "MH-12-2018-004218 (CDL-A Heavy)"
+      "driverLicense": "MH-14-2019-009124 (CDL-A Linehaul)",
+      "destinationCustomer": "Praveen"
     },
     {
-      "id": "TRK-8812",
-      "trackingNumber": "SHP-1027",
-      "status": "In Transit",
-      "priority": "P2 High-Value",
-      "driver": "Sunil Yadav",
-      "driverPhone": "+91 98110 88120",
-      "vehicle": "DL-04-EF-8812",
-      "carrier": "Delhivery Secure",
-      "currentLocation": "Yamuna Expressway Mile 48, UP",
-      "currentWaypoint": "Yamuna Expressway Mile 48",
+      "id": "TRK-2940",
+      "trackingNumber": "DLV-012020",
+      "status": "Delayed",
+      "priority": "P1 Urgent",
+      "driver": "Rajesh Kumar",
+      "driverPhone": "+91 98220 45123",
+      "vehicle": "IN-01-DL-2940",
+      "carrier": "Delhivery (FTL)",
+      "currentLocation": "Gurgaon Bilaspur HB -> Bangalore Nelmngla H",
+      "currentWaypoint": "Delhi NCR Corridor (1689.8 km left)",
       "coordinates": {
-        "lat": 28.25,
-        "lng": 77.4
+        "lat": 20.7928,
+        "lng": 77.4018
       },
-      "lastUpdate": "1m ago (GPS Satellite)",
-      "eta": "1h 45m (On Schedule)",
-      "baselineEta": "Apr 26, 18:30",
-      "revisedEta": "Apr 26, 18:45",
-      "routeProgress": 60,
+      "lastUpdate": "Kaggle Delhivery Real Trip + Open-Meteo",
+      "eta": "47h 53m (Delayed)",
+      "baselineEta": "25h 10m (OSRM)",
+      "revisedEta": "47h 53m (Actual)",
+      "routeProgress": 52,
       "origin": {
-        "name": "Delhi Fulfillment Hub",
-        "city": "Delhi",
+        "name": "Gurgaon Bilaspur HB",
+        "city": "Delhi NCR",
         "lat": 28.6139,
         "lng": 77.209
       },
       "destination": {
-        "name": "Neha Gupta (Sector 62)",
-        "city": "Noida",
-        "lat": 28.5355,
-        "lng": 77.391
+        "name": "Bangalore Nelmngla H",
+        "city": "Bengaluru, KA",
+        "lat": 12.9716,
+        "lng": 77.5946
       },
-      "associatedOrder": "#ORD-7840",
-      "productName": "Smart Watch Series 9 (Secured Vault)",
-      "speedKmH": 55,
-      "heading": "SE",
-      "temperature": "20.0°C",
-      "engineTemp": "22.0°C",
-      "humidity": "38.5%",
-      "cargoLoadPct": 65,
-      "warningsCount": 0,
-      "geofenceStatus": "On Track",
-      "delayReason": "None",
-      "routeCoords": [
-        [
-          28.6139,
-          77.209
-        ],
-        [
-          28.53,
-          77.29
-        ],
-        [
-          28.4,
-          77.31
-        ],
-        [
-          28.25,
-          77.4
-        ],
-        [
-          28.47,
-          77.5
-        ],
-        [
-          28.5355,
-          77.391
-        ]
-      ]
-    },
-    {
-      "id": "TRK-9901",
-      "trackingNumber": "SHP-1028",
-      "status": "Delivered",
-      "priority": "Critical Emergency",
-      "driver": "Harpreet Singh",
-      "driverPhone": "+91 98880 99011",
-      "vehicle": "PB-65-GH-9901",
-      "carrier": "FastLogix Critical Ambulance Corridor",
-      "currentLocation": "Mohali Sector 71, PB",
-      "currentWaypoint": "Phase 7 Hospital Dropoff",
-      "coordinates": {
-        "lat": 30.7046,
-        "lng": 76.7179
-      },
-      "lastUpdate": "Delivered (Signed OTP)",
-      "eta": "Delivered",
-      "baselineEta": "Apr 26, 11:00",
-      "revisedEta": "Apr 26, 11:05",
-      "routeProgress": 100,
-      "origin": {
-        "name": "Delhi Hub",
-        "city": "Delhi",
-        "lat": 28.6139,
-        "lng": 77.209
-      },
-      "destination": {
-        "name": "Simran Kaur (Phase 7)",
-        "city": "Mohali",
-        "lat": 30.7046,
-        "lng": 76.7179
-      },
-      "associatedOrder": "#ORD-7838",
-      "productName": "Emergency Oxygen Sensor Kit",
-      "speedKmH": 0,
-      "heading": "Static",
-      "temperature": "18.2°C (Cold Chain Verified)",
-      "engineTemp": "19.5°C",
-      "humidity": "42.0%",
-      "cargoLoadPct": 30,
-      "warningsCount": 0,
-      "geofenceStatus": "Destination Cleared",
-      "delayReason": "None",
-      "routeCoords": [
-        [
-          28.6139,
-          77.209
-        ],
-        [
-          29.39,
-          76.97
-        ],
-        [
-          29.69,
-          76.99
-        ],
-        [
-          29.9695,
-          76.8783
-        ],
-        [
-          30.3782,
-          76.7767
-        ],
-        [
-          30.7046,
-          76.7179
-        ]
-      ]
-    },
-    {
-      "id": "TRK-5521",
-      "trackingNumber": "SHP-1029",
-      "status": "In Transit",
-      "priority": "P2 High-Value",
-      "driver": "S. Karthik",
-      "driverPhone": "+91 98401 55210",
-      "vehicle": "KA-05-MN-5521",
-      "carrier": "Ecom Express",
-      "currentLocation": "Krishnagiri Highway, TN",
-      "currentWaypoint": "Krishnagiri Toll Plaza",
-      "coordinates": {
-        "lat": 12.5186,
-        "lng": 78.2137
-      },
-      "lastUpdate": "4m ago (GPS Satellite)",
-      "eta": "3h 25m (On Schedule)",
-      "baselineEta": "Apr 26, 19:30",
-      "revisedEta": "Apr 26, 19:25",
-      "routeProgress": 38,
-      "origin": {
-        "name": "Bengaluru Peenya Hub",
-        "city": "Bengaluru",
-        "lat": 13.0285,
-        "lng": 77.5195
-      },
-      "destination": {
-        "name": "Chennai Guindy Depot",
-        "city": "Chennai",
-        "lat": 13.0067,
-        "lng": 80.2026
-      },
-      "associatedOrder": "#ORD-7843",
-      "productName": "Precision Micro-Controllers & Sensors",
-      "speedKmH": 74,
-      "heading": "E",
-      "temperature": "23.5°C (Optimal)",
-      "engineTemp": "23.8°C",
-      "humidity": "51.0%",
-      "cargoLoadPct": 70,
-      "warningsCount": 0,
-      "geofenceStatus": "On Track",
-      "delayReason": "None",
-      "routeCoords": [
-        [
-          13.0285,
-          77.5195
-        ],
-        [
-          12.85,
-          77.66
-        ],
-        [
-          12.74,
-          77.82
-        ],
-        [
-          12.5186,
-          78.2137
-        ],
-        [
-          12.68,
-          78.62
-        ],
-        [
-          12.91,
-          79.13
-        ],
-        [
-          12.83,
-          79.7
-        ],
-        [
-          12.99,
-          80.08
-        ],
-        [
-          13.0067,
-          80.2026
-        ]
-      ]
-    },
-    {
-      "id": "TRK-3109",
-      "trackingNumber": "SHP-1030",
-      "status": "Route Deviation",
-      "priority": "P3 Time-Sensitive",
-      "driver": "Praveen Rao",
-      "driverPhone": "+91 94400 31092",
-      "vehicle": "TS-09-UB-3109",
-      "carrier": "BlueDart Heavy Haul",
-      "currentLocation": "Solapur Bypass, MH",
-      "currentWaypoint": "Solapur Western Bypass",
-      "coordinates": {
-        "lat": 17.6599,
-        "lng": 75.9064
-      },
-      "lastUpdate": "2m ago (AIS-140 GPS)",
-      "eta": "5h 40m (Minor Delay +18m)",
-      "baselineEta": "Apr 26, 21:00",
-      "revisedEta": "Apr 26, 21:18",
-      "routeProgress": 54,
-      "origin": {
-        "name": "Hyderabad Aero Hub",
-        "city": "Hyderabad",
-        "lat": 17.2403,
-        "lng": 78.4294
-      },
-      "destination": {
-        "name": "Pune Chakan MIDC",
-        "city": "Pune",
-        "lat": 18.7562,
-        "lng": 73.858
-      },
-      "associatedOrder": "#ORD-7844",
-      "productName": "Automotive CNC Robotic Castings",
-      "speedKmH": 52,
-      "heading": "W",
-      "temperature": "26.1°C (Ambient)",
-      "engineTemp": "27.5°C",
-      "humidity": "48.2%",
-      "cargoLoadPct": 88,
+      "associatedOrder": "#ORD-DLV-101",
+      "productName": "adidas Brazuca 2017 Official Match Ball",
+      "speedKmH": 36,
+      "heading": 95,
+      "temperature": "26.5°C (Open-Meteo)",
+      "humidity": "52%",
+      "cargoLoadPct": 86,
       "warningsCount": 1,
-      "geofenceStatus": "Approved Detour Zone",
-      "delayReason": "Approved Detour for Over-Dimensional Freight Clearance",
+      "delayReason": "Measured time/OSRM factor 1.90x (2873m vs 1510m)",
+      "datasetOrigin": "Kaggle Delhivery Dataset",
       "routeCoords": [
         [
-          17.2403,
-          78.4294
+          28.6139,
+          77.209
         ],
         [
-          17.52,
-          78.11
+          20.7928,
+          77.4018
         ],
         [
-          17.76,
-          77.14
-        ],
-        [
-          17.84,
-          76.62
-        ],
-        [
-          17.6599,
-          75.9064
-        ],
-        [
-          18.06,
-          75.03
-        ],
-        [
-          18.52,
-          73.98
-        ],
-        [
-          18.7562,
-          73.858
+          12.9716,
+          77.5946
         ]
       ]
     },
     {
-      "id": "TRK-7744",
-      "trackingNumber": "SHP-1031",
-      "status": "In Transit",
+      "id": "TRK-7715",
+      "trackingNumber": "DLV-515194",
+      "status": "Delayed",
       "priority": "P1 Urgent",
-      "driver": "Ramesh Patel",
-      "driverPhone": "+91 98250 77441",
-      "vehicle": "GJ-27-RT-7744",
-      "carrier": "FastLogix Express",
-      "currentLocation": "Ajmer Bypass NH-48, RJ",
-      "currentWaypoint": "Ajmer Bypass NH-48",
+      "driver": "Mahesh Verma",
+      "driverPhone": "+91 98791 00294",
+      "vehicle": "IN-01-DL-7715",
+      "carrier": "Delhivery (FTL)",
+      "currentLocation": "Gurgaon Bilaspur HB -> Bangalore Nelmngla H",
+      "currentWaypoint": "Delhi NCR Corridor (1689.3 km left)",
       "coordinates": {
-        "lat": 26.4499,
-        "lng": 74.6399
+        "lat": 20.7928,
+        "lng": 77.4018
       },
-      "lastUpdate": "Just now (GPS Live)",
-      "eta": "1h 50m (On Schedule)",
-      "baselineEta": "Apr 26, 17:00",
-      "revisedEta": "Apr 26, 16:50",
-      "routeProgress": 81,
+      "lastUpdate": "Kaggle Delhivery Real Trip + Open-Meteo",
+      "eta": "46h 55m (Delayed)",
+      "baselineEta": "25h 10m (OSRM)",
+      "revisedEta": "46h 55m (Actual)",
+      "routeProgress": 52,
       "origin": {
-        "name": "Ahmedabad GIDC Hub",
-        "city": "Ahmedabad",
-        "lat": 23.0225,
-        "lng": 72.5714
+        "name": "Gurgaon Bilaspur HB",
+        "city": "Delhi NCR",
+        "lat": 28.6139,
+        "lng": 77.209
       },
       "destination": {
-        "name": "Jaipur Civil Lines Depot",
-        "city": "Jaipur",
-        "lat": 26.9124,
-        "lng": 75.7873
+        "name": "Bangalore Nelmngla H",
+        "city": "Bengaluru, KA",
+        "lat": 12.9716,
+        "lng": 77.5946
       },
-      "associatedOrder": "#ORD-7845",
-      "productName": "Fresh Organic Dairy & Thermolabile Vaccines",
-      "speedKmH": 76,
-      "heading": "NE",
-      "temperature": "5.8°C (Cold Chain Optimal)",
-      "engineTemp": "25.2°C",
-      "humidity": "44.0%",
-      "cargoLoadPct": 92,
-      "warningsCount": 0,
-      "geofenceStatus": "On Track",
-      "delayReason": "None",
+      "associatedOrder": "#ORD-DLV-102",
+      "productName": "The North Face Women's Recon Backpack",
+      "speedKmH": 36,
+      "heading": 95,
+      "temperature": "26.5°C (Open-Meteo)",
+      "humidity": "52%",
+      "cargoLoadPct": 86,
+      "warningsCount": 1,
+      "delayReason": "Measured time/OSRM factor 1.86x (2815m vs 1510m)",
+      "datasetOrigin": "Kaggle Delhivery Dataset",
       "routeCoords": [
         [
-          23.0225,
-          72.5714
+          28.6139,
+          77.209
         ],
         [
-          23.6,
-          72.97
+          20.7928,
+          77.4018
         ],
         [
-          24.5854,
-          73.7125
-        ],
-        [
-          25.34,
-          74.63
-        ],
-        [
-          26.4499,
-          74.6399
-        ],
-        [
-          26.57,
-          74.86
-        ],
-        [
-          26.9124,
-          75.7873
+          12.9716,
+          77.5946
         ]
       ]
     },
     {
-      "id": "TRK-6610",
-      "trackingNumber": "SHP-1032",
-      "status": "In Transit",
-      "priority": "P2 High-Value",
-      "driver": "Amitava Roy",
-      "driverPhone": "+91 98301 66102",
-      "vehicle": "WB-19-JK-6610",
-      "carrier": "Delhivery Freight",
-      "currentLocation": "Kharagpur NH-16, WB",
-      "currentWaypoint": "Kharagpur NH-16 Interchange",
-      "coordinates": {
-        "lat": 22.346,
-        "lng": 87.232
-      },
-      "lastUpdate": "5m ago (GPS)",
-      "eta": "6h 15m (On Schedule)",
-      "baselineEta": "Apr 26, 23:00",
-      "revisedEta": "Apr 26, 22:45",
-      "routeProgress": 28,
-      "origin": {
-        "name": "Kolkata Dankuni Depot",
-        "city": "Kolkata",
-        "lat": 22.6841,
-        "lng": 88.2917
-      },
-      "destination": {
-        "name": "Bhubaneswar Master Canteen",
-        "city": "Bhubaneswar",
-        "lat": 20.2961,
-        "lng": 85.8245
-      },
-      "associatedOrder": "#ORD-7846",
-      "productName": "In-Vitro Clinical Diagnostic Reagents",
-      "speedKmH": 64,
-      "heading": "SW",
-      "temperature": "22.0°C (Optimal)",
-      "engineTemp": "24.0°C",
-      "humidity": "62.5%",
-      "cargoLoadPct": 78,
-      "warningsCount": 0,
-      "geofenceStatus": "On Track",
-      "delayReason": "None",
-      "routeCoords": [
-        [
-          22.6841,
-          88.2917
-        ],
-        [
-          22.42,
-          87.87
-        ],
-        [
-          22.346,
-          87.232
-        ],
-        [
-          21.93,
-          86.74
-        ],
-        [
-          21.05,
-          86.49
-        ],
-        [
-          20.46,
-          85.88
-        ],
-        [
-          20.2961,
-          85.8245
-        ]
-      ]
-    },
-    {
-      "id": "TRK-1145",
-      "trackingNumber": "SHP-1033",
-      "status": "In Transit",
-      "priority": "P4 Standard",
-      "driver": "Akhilesh Tiwari",
-      "driverPhone": "+91 94500 11456",
-      "vehicle": "UP-32-BT-1145",
-      "carrier": "SafeXpress Linehaul",
-      "currentLocation": "Sultanpur Bypass NH-731, UP",
-      "currentWaypoint": "Sultanpur Bypass NH-731",
-      "coordinates": {
-        "lat": 26.2648,
-        "lng": 82.0727
-      },
-      "lastUpdate": "2m ago (GPS)",
-      "eta": "2h 10m (On Schedule)",
-      "baselineEta": "Apr 26, 17:30",
-      "revisedEta": "Apr 26, 17:20",
-      "routeProgress": 65,
-      "origin": {
-        "name": "Lucknow Transport Nagar",
-        "city": "Lucknow",
-        "lat": 26.8467,
-        "lng": 80.9462
-      },
-      "destination": {
-        "name": "Varanasi Cantt Logistics Depot",
-        "city": "Varanasi",
-        "lat": 25.3176,
-        "lng": 82.9739
-      },
-      "associatedOrder": "#ORD-7847",
-      "productName": "High-Speed Loom Replacement Parts",
-      "speedKmH": 70,
-      "heading": "SE",
-      "temperature": "24.8°C (Ambient Controlled)",
-      "engineTemp": "24.8°C",
-      "humidity": "41.0%",
-      "cargoLoadPct": 85,
-      "warningsCount": 0,
-      "geofenceStatus": "On Track",
-      "delayReason": "None",
-      "routeCoords": [
-        [
-          26.8467,
-          80.9462
-        ],
-        [
-          26.58,
-          81.33
-        ],
-        [
-          26.43,
-          81.65
-        ],
-        [
-          26.2648,
-          82.0727
-        ],
-        [
-          25.75,
-          82.68
-        ],
-        [
-          25.3176,
-          82.9739
-        ]
-      ]
-    },
-    {
-      "id": "TRK-8290",
-      "trackingNumber": "SHP-1034",
-      "status": "In Transit",
+      "id": "TRK-2240",
+      "trackingNumber": "DLV-348003",
+      "status": "Delayed",
       "priority": "P1 Urgent",
-      "driver": "Manoj Nair",
-      "driverPhone": "+91 94470 82901",
-      "vehicle": "KL-07-CF-8290",
-      "carrier": "Kerala Cargo Line Reefer",
-      "currentLocation": "Palakkad Gap NH-544, KL",
-      "currentWaypoint": "Palakkad Gap NH-544",
+      "driver": "Vikram Singh",
+      "driverPhone": "+91 98114 77612",
+      "vehicle": "IN-01-DL-2240",
+      "carrier": "Delhivery (FTL)",
+      "currentLocation": "Bangalore Nelmngla H -> Gurgaon Bilaspur HB",
+      "currentWaypoint": "Bengaluru Corridor (1687.4 km left)",
       "coordinates": {
-        "lat": 10.7867,
-        "lng": 76.6548
+        "lat": 20.7928,
+        "lng": 77.4018
       },
-      "lastUpdate": "Just now (GPS Live)",
-      "eta": "2h 30m (On Schedule)",
-      "baselineEta": "Apr 26, 18:00",
-      "revisedEta": "Apr 26, 17:50",
-      "routeProgress": 42,
+      "lastUpdate": "Kaggle Delhivery Real Trip + Open-Meteo",
+      "eta": "45h 47m (Delayed)",
+      "baselineEta": "25h 32m (OSRM)",
+      "revisedEta": "45h 47m (Actual)",
+      "routeProgress": 52,
       "origin": {
-        "name": "Kochi Vallarpadam Port",
-        "city": "Kochi",
-        "lat": 9.9816,
-        "lng": 76.2494
+        "name": "Bangalore Nelmngla H",
+        "city": "Bengaluru, KA",
+        "lat": 12.9716,
+        "lng": 77.5946
       },
       "destination": {
-        "name": "Coimbatore SIDCO Industrial Estate",
-        "city": "Coimbatore",
-        "lat": 11.0168,
-        "lng": 76.9558
+        "name": "Gurgaon Bilaspur HB",
+        "city": "Delhi NCR",
+        "lat": 28.6139,
+        "lng": 77.209
       },
-      "associatedOrder": "#ORD-7848",
-      "productName": "Export Grade Frozen Seafood (-18°C)",
-      "speedKmH": 58,
-      "heading": "NE",
-      "temperature": "-18.5°C (Deep Freeze Optimal)",
-      "engineTemp": "26.0°C",
-      "humidity": "32.0%",
-      "cargoLoadPct": 90,
-      "warningsCount": 0,
-      "geofenceStatus": "On Track",
-      "delayReason": "None",
+      "associatedOrder": "#ORD-DLV-103",
+      "productName": "adidas Kids' RG III Mid Football Cleat",
+      "speedKmH": 36,
+      "heading": 95,
+      "temperature": "29.2°C (Open-Meteo)",
+      "humidity": "25%",
+      "cargoLoadPct": 86,
+      "warningsCount": 1,
+      "delayReason": "Measured time/OSRM factor 1.79x (2747m vs 1532m)",
+      "datasetOrigin": "Kaggle Delhivery Dataset",
       "routeCoords": [
         [
-          9.9816,
-          76.2494
+          12.9716,
+          77.5946
         ],
         [
-          10.1,
-          76.35
+          20.7928,
+          77.4018
         ],
         [
-          10.18,
-          76.38
-        ],
-        [
-          10.52,
-          76.21
-        ],
-        [
-          10.65,
-          76.31
-        ],
-        [
-          10.7867,
-          76.6548
-        ],
-        [
-          10.84,
-          76.85
-        ],
-        [
-          11.0168,
-          76.9558
+          28.6139,
+          77.209
         ]
       ]
     },
     {
-      "id": "TRK-4322",
-      "trackingNumber": "SHP-1035",
-      "status": "In Transit",
-      "priority": "Critical Emergency",
-      "driver": "Biren Barua",
-      "driverPhone": "+91 94350 43220",
-      "vehicle": "AS-01-EF-4322",
-      "carrier": "Northeast Highline Express",
-      "currentLocation": "Umiam Lake Curve NH-6, ML",
-      "currentWaypoint": "Umiam Lake Hill Pass NH-6",
+      "id": "TRK-3721",
+      "trackingNumber": "DLV-523934",
+      "status": "Delayed",
+      "priority": "P1 Urgent",
+      "driver": "Suresh Yadav",
+      "driverPhone": "+91 98491 55210",
+      "vehicle": "IN-01-DL-3721",
+      "carrier": "Delhivery (FTL)",
+      "currentLocation": "Gurgaon Bilaspur HB -> Vijayawada Rynapadu H",
+      "currentWaypoint": "Delhi NCR Corridor (1366.6 km left)",
       "coordinates": {
-        "lat": 25.66,
-        "lng": 91.905
+        "lat": 22.5601,
+        "lng": 78.9285
       },
-      "lastUpdate": "1m ago (Satellite GPS)",
-      "eta": "45m (Expedited)",
-      "baselineEta": "Apr 26, 15:30",
-      "revisedEta": "Apr 26, 15:15",
-      "routeProgress": 78,
+      "lastUpdate": "Kaggle Delhivery Real Trip + Open-Meteo",
+      "eta": "41h 19m (Delayed)",
+      "baselineEta": "21h 22m (OSRM)",
+      "revisedEta": "41h 19m (Actual)",
+      "routeProgress": 52,
       "origin": {
-        "name": "Guwahati ISBT Depot",
-        "city": "Guwahati",
-        "lat": 26.1445,
-        "lng": 91.7362
+        "name": "Gurgaon Bilaspur HB",
+        "city": "Delhi NCR",
+        "lat": 28.6139,
+        "lng": 77.209
       },
       "destination": {
-        "name": "Shillong Police Bazar Civil Hospital",
-        "city": "Shillong",
-        "lat": 25.5788,
-        "lng": 91.8933
+        "name": "Vijayawada Rynapadu H",
+        "city": "Vijayawada, AP",
+        "lat": 16.5062,
+        "lng": 80.648
       },
-      "associatedOrder": "#ORD-7849",
-      "productName": "Life-Saving Antivenoms & Vaccines",
-      "speedKmH": 38,
-      "heading": "S",
-      "temperature": "3.9°C (Optimal Cold Box)",
-      "engineTemp": "22.5°C",
-      "humidity": "78.0%",
-      "cargoLoadPct": 35,
-      "warningsCount": 0,
-      "geofenceStatus": "On Track",
-      "delayReason": "None",
+      "associatedOrder": "#ORD-DLV-104",
+      "productName": "Under Armour Men's Compression EV SL Slide",
+      "speedKmH": 36,
+      "heading": 95,
+      "temperature": "26.5°C (Open-Meteo)",
+      "humidity": "52%",
+      "cargoLoadPct": 86,
+      "warningsCount": 1,
+      "delayReason": "Measured time/OSRM factor 1.93x (2479m vs 1282m)",
+      "datasetOrigin": "Kaggle Delhivery Dataset",
       "routeCoords": [
         [
-          26.1445,
-          91.7362
+          28.6139,
+          77.209
         ],
         [
-          26.11,
-          91.8
+          22.5601,
+          78.9285
         ],
         [
-          26,
-          91.85
-        ],
-        [
-          25.9,
-          91.88
-        ],
-        [
-          25.75,
-          91.9
-        ],
-        [
-          25.66,
-          91.905
-        ],
-        [
-          25.5788,
-          91.8933
+          16.5062,
+          80.648
         ]
       ]
     },
     {
-      "id": "TRK-9150",
-      "trackingNumber": "SHP-1036",
-      "status": "In Transit",
-      "priority": "P2 High-Value",
-      "driver": "Devendra Bundela",
-      "driverPhone": "+91 94250 91502",
-      "vehicle": "MP-09-GH-9150",
-      "carrier": "Central Transit Line",
-      "currentLocation": "Dewas Industrial Bypass, MP",
-      "currentWaypoint": "Dewas Industrial Bypass",
+      "id": "TRK-5104",
+      "trackingNumber": "DLV-650935",
+      "status": "Delayed",
+      "priority": "P1 Urgent",
+      "driver": "Manoj Patel",
+      "driverPhone": "+91 98251 33490",
+      "vehicle": "IN-01-DL-5104",
+      "carrier": "Delhivery (FTL)",
+      "currentLocation": "Gurgaon Bilaspur HB -> Hyderabad Shamshbd H",
+      "currentWaypoint": "Delhi NCR Corridor (1236.2 km left)",
       "coordinates": {
-        "lat": 22.9676,
-        "lng": 76.0534
+        "lat": 22.9995,
+        "lng": 77.8478
       },
-      "lastUpdate": "3m ago (GPS)",
-      "eta": "2h 45m (On Schedule)",
-      "baselineEta": "Apr 26, 18:00",
-      "revisedEta": "Apr 26, 17:55",
-      "routeProgress": 50,
+      "lastUpdate": "Kaggle Delhivery Real Trip + Open-Meteo",
+      "eta": "37h 56m (Delayed)",
+      "baselineEta": "19h 25m (OSRM)",
+      "revisedEta": "37h 56m (Actual)",
+      "routeProgress": 52,
       "origin": {
-        "name": "Indore Pithampur SEZ",
-        "city": "Indore",
-        "lat": 22.61,
-        "lng": 75.68
+        "name": "Gurgaon Bilaspur HB",
+        "city": "Delhi NCR",
+        "lat": 28.6139,
+        "lng": 77.209
       },
       "destination": {
-        "name": "Bhopal MP Nagar Zone II",
-        "city": "Bhopal",
-        "lat": 23.2324,
-        "lng": 77.4326
+        "name": "Hyderabad Shamshbd H",
+        "city": "Hyderabad, TS",
+        "lat": 17.385,
+        "lng": 78.4867
       },
-      "associatedOrder": "#ORD-7850",
-      "productName": "High-Density Lithium EV Battery Modules",
-      "speedKmH": 65,
-      "heading": "E",
-      "temperature": "22.9°C (Regulated Chamber)",
-      "engineTemp": "23.9°C",
-      "humidity": "36.5%",
-      "cargoLoadPct": 80,
-      "warningsCount": 0,
-      "geofenceStatus": "On Track",
-      "delayReason": "None",
+      "associatedOrder": "#ORD-DLV-105",
+      "productName": "Pelican Sunstream 100 Kayak",
+      "speedKmH": 36,
+      "heading": 95,
+      "temperature": "26.5°C (Open-Meteo)",
+      "humidity": "52%",
+      "cargoLoadPct": 86,
+      "warningsCount": 1,
+      "delayReason": "Measured time/OSRM factor 1.95x (2276m vs 1165m)",
+      "datasetOrigin": "Kaggle Delhivery Dataset",
       "routeCoords": [
         [
-          22.61,
-          75.68
+          28.6139,
+          77.209
         ],
         [
-          22.72,
-          75.86
+          22.9995,
+          77.8478
         ],
         [
-          22.9676,
-          76.0534
+          17.385,
+          78.4867
+        ]
+      ]
+    },
+    {
+      "id": "TRK-6182",
+      "trackingNumber": "DLV-623759",
+      "status": "Delayed",
+      "priority": "P1 Urgent",
+      "driver": "Arjun Nair",
+      "driverPhone": "+91 98401 66102",
+      "vehicle": "IN-01-DL-6182",
+      "carrier": "Delhivery (FTL)",
+      "currentLocation": "Pune Tathawde H -> Gurgaon Bilaspur HB",
+      "currentWaypoint": "Pune Corridor (1122.0 km left)",
+      "coordinates": {
+        "lat": 23.5671,
+        "lng": 75.5328
+      },
+      "lastUpdate": "Kaggle Delhivery Real Trip + Open-Meteo",
+      "eta": "30h 58m (Delayed)",
+      "baselineEta": "16h 52m (OSRM)",
+      "revisedEta": "30h 58m (Actual)",
+      "routeProgress": 52,
+      "origin": {
+        "name": "Pune Tathawde H",
+        "city": "Pune, MH",
+        "lat": 18.5204,
+        "lng": 73.8567
+      },
+      "destination": {
+        "name": "Gurgaon Bilaspur HB",
+        "city": "Delhi NCR",
+        "lat": 28.6139,
+        "lng": 77.209
+      },
+      "associatedOrder": "#ORD-DLV-106",
+      "productName": "Team Golf Tennessee Volunteers Putter Grip",
+      "speedKmH": 36,
+      "heading": 95,
+      "temperature": "31.9°C (Open-Meteo)",
+      "humidity": "11%",
+      "cargoLoadPct": 86,
+      "warningsCount": 1,
+      "delayReason": "Measured time/OSRM factor 1.84x (1858m vs 1012m)",
+      "datasetOrigin": "Kaggle Delhivery Dataset",
+      "routeCoords": [
+        [
+          18.5204,
+          73.8567
         ],
         [
-          23,
-          76.43
+          23.5671,
+          75.5328
         ],
         [
-          23.02,
-          76.74
+          28.6139,
+          77.209
+        ]
+      ]
+    },
+    {
+      "id": "TRK-7890",
+      "trackingNumber": "DLV-116198",
+      "status": "Delayed",
+      "priority": "P1 Urgent",
+      "driver": "Deepak Gawde",
+      "driverPhone": "+91 98192 77880",
+      "vehicle": "IN-01-DL-7890",
+      "carrier": "Delhivery (FTL)",
+      "currentLocation": "Gurgaon Bilaspur HB -> Bhiwandi Mankoli HB",
+      "currentWaypoint": "Delhi NCR Corridor (1078.3 km left)",
+      "coordinates": {
+        "lat": 23.845,
+        "lng": 75.0434
+      },
+      "lastUpdate": "Kaggle Delhivery Real Trip + Open-Meteo",
+      "eta": "30h 54m (Delayed)",
+      "baselineEta": "16h 4m (OSRM)",
+      "revisedEta": "30h 54m (Actual)",
+      "routeProgress": 52,
+      "origin": {
+        "name": "Gurgaon Bilaspur HB",
+        "city": "Delhi NCR",
+        "lat": 28.6139,
+        "lng": 77.209
+      },
+      "destination": {
+        "name": "Bhiwandi Mankoli HB",
+        "city": "Mumbai, MH",
+        "lat": 19.076,
+        "lng": 72.8777
+      },
+      "associatedOrder": "#ORD-DLV-107",
+      "productName": "The North Face Women's Recon Backpack",
+      "speedKmH": 36,
+      "heading": 95,
+      "temperature": "26.5°C (Open-Meteo)",
+      "humidity": "52%",
+      "cargoLoadPct": 86,
+      "warningsCount": 1,
+      "delayReason": "Measured time/OSRM factor 1.92x (1854m vs 964m)",
+      "datasetOrigin": "Kaggle Delhivery Dataset",
+      "routeCoords": [
+        [
+          28.6139,
+          77.209
         ],
         [
-          23.2,
-          77.08
+          23.845,
+          75.0434
         ],
         [
-          23.2324,
-          77.4326
+          19.076,
+          72.8777
+        ]
+      ]
+    },
+    {
+      "id": "TRK-8410",
+      "trackingNumber": "DLV-125725",
+      "status": "Delayed",
+      "priority": "P1 Urgent",
+      "driver": "Karthik Rao",
+      "driverPhone": "+91 98450 22914",
+      "vehicle": "IN-01-DL-8410",
+      "carrier": "Delhivery (FTL)",
+      "currentLocation": "Bhiwandi Mankoli HB -> Gurgaon Bilaspur HB",
+      "currentWaypoint": "Mumbai Corridor (1078.2 km left)",
+      "coordinates": {
+        "lat": 23.845,
+        "lng": 75.0434
+      },
+      "lastUpdate": "Kaggle Delhivery Real Trip + Open-Meteo",
+      "eta": "28h 54m (Delayed)",
+      "baselineEta": "16h 8m (OSRM)",
+      "revisedEta": "28h 54m (Actual)",
+      "routeProgress": 52,
+      "origin": {
+        "name": "Bhiwandi Mankoli HB",
+        "city": "Mumbai, MH",
+        "lat": 19.076,
+        "lng": 72.8777
+      },
+      "destination": {
+        "name": "Gurgaon Bilaspur HB",
+        "city": "Delhi NCR",
+        "lat": 28.6139,
+        "lng": 77.209
+      },
+      "associatedOrder": "#ORD-DLV-108",
+      "productName": "Diamondback Boys' Insight 24 Performance Hybr",
+      "speedKmH": 36,
+      "heading": 95,
+      "temperature": "30.1°C (Open-Meteo)",
+      "humidity": "37%",
+      "cargoLoadPct": 86,
+      "warningsCount": 1,
+      "delayReason": "Measured time/OSRM factor 1.79x (1734m vs 968m)",
+      "datasetOrigin": "Kaggle Delhivery Dataset",
+      "routeCoords": [
+        [
+          19.076,
+          72.8777
+        ],
+        [
+          23.845,
+          75.0434
+        ],
+        [
+          28.6139,
+          77.209
         ]
       ]
     }
   ],
   "ACTIVITY_STREAM": [
+    {
+      "id": "ACT-1797501747720",
+      "source": "Trusted Dataset Pipeline (Admin & Worker)",
+      "action": "Synced Kaggle Delhivery + DataCo + CISA KEV + Open-Meteo",
+      "details": "Reloaded real operational datasets into Admin & Worker stores cleanly.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-ACC-1797501202244",
+      "type": "HOSPITAL_EMERGENCY_ALERT",
+      "message": "EMS Alert EMS-ACC-202244: Aditya Birla Memorial Emergency Hospital dispatched ambulance AMB-108-8490 to TRK-4587 at Hinjewadi Tech Gate Entry.",
+      "timestamp": "2026-12-17T09:53:22.244Z",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "ACT-ACC-1797501195105",
+      "type": "HOSPITAL_EMERGENCY_ALERT",
+      "message": "EMS Alert EMS-ACC-195105: Sanjeevan Highway Trauma & Critical Care Center dispatched ambulance AMB-108-1507 to TRK-4587 at Lonavala Incline Pass Checkpoint.",
+      "timestamp": "2026-12-17T09:53:15.105Z",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "ACT-ACC-1797501113712",
+      "type": "HOSPITAL_EMERGENCY_ALERT",
+      "message": "EMS Alert EMS-ACC-113711: Khopoli Sub-District Trauma & Highway Hospital dispatched ambulance AMB-108-7319 to TRK-4587 at Khopoli Ghat (NH-48 KM 74).",
+      "timestamp": "2026-12-17T09:51:53.712Z",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "ACT-1797501113358",
+      "source": "Trusted Dataset Pipeline (Admin & Worker)",
+      "action": "Synced Kaggle Delhivery + DataCo + CISA KEV + Open-Meteo",
+      "details": "Reloaded real operational datasets into Admin & Worker stores cleanly.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797499603689",
+      "source": "Trusted Dataset Pipeline (Admin & Worker)",
+      "action": "Synced Kaggle Delhivery + DataCo + CISA KEV + Open-Meteo",
+      "details": "Reloaded real operational datasets into Admin & Worker stores cleanly.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797499203462",
+      "source": "Trusted Dataset Pipeline (Admin & Worker)",
+      "action": "Synced Kaggle Delhivery + DataCo + CISA KEV + Open-Meteo",
+      "details": "Reloaded real operational datasets into Admin & Worker stores cleanly.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797498159677",
+      "source": "Trusted Dataset Pipeline (Admin & Worker)",
+      "action": "Synced Kaggle Delhivery + DataCo + CISA KEV + Open-Meteo",
+      "details": "Reloaded real operational datasets into Admin & Worker stores cleanly.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797496880002",
+      "source": "Trusted Dataset Pipeline (Admin & Worker)",
+      "action": "Synced Kaggle Delhivery + DataCo + CISA KEV + Open-Meteo",
+      "details": "Reloaded real operational datasets into Admin & Worker stores cleanly.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797490375296",
+      "source": "Fleet Operations (Main Dashboard)",
+      "action": "Emergency Driver Replacement: Truck #TRK-4587",
+      "details": "Relief driver Suresh Patil (+91 98221 77823) has taken custody from Amit Deshmukh at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Vehicle resumed transit.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797490375131",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Suresh Patil (+91 98221 77823) at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797490358736",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797490358679",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797490206234",
+      "source": "Customer Handover Security",
+      "action": "Delivery OTP Generated for #ORD-7842",
+      "details": "Sent via EMAIL (SIMULATED_DEMO_GATEWAY) for TRK-4587. Expires in 5 minutes.",
+      "timestamp": "Just now",
+      "type": "customer"
+    },
+    {
+      "id": "ACT-1797490201445",
+      "source": "Customer Handover Verification",
+      "action": "OTP Verified Delivery Confirmed: #ORD-7842",
+      "details": "Customer verified 6-digit handover OTP for TRK-4587. Shared Order & Shipment marked Delivered.",
+      "timestamp": "Just now",
+      "type": "customer"
+    },
+    {
+      "id": "ACT-1797490145178",
+      "source": "Customer Barcode Scanner",
+      "action": "Customer Package Scan: SKU-005 -> VERIFIED_AUTHENTIC_SEAL",
+      "details": "Laptop 15\" Pro (MANUAL_ENTRY) • Source: AUTHORITATIVE_LOCAL_LEDGER.",
+      "timestamp": "Just now",
+      "type": "customer"
+    },
+    {
+      "id": "ACT-1797490132843",
+      "source": "Customer Handover Security",
+      "action": "Delivery OTP Generated for #ORD-7842",
+      "details": "Sent via SMS (SIMULATED_DEMO_GATEWAY) for TRK-4587. Expires in 5 minutes.",
+      "timestamp": "Just now",
+      "type": "customer"
+    },
+    {
+      "id": "ACT-1797448818862",
+      "source": "Distributive Covering (Warehouse Worker)",
+      "action": "Task TK-002 -> IN_PROGRESS",
+      "details": "LED TV 55\" 4K Smart Display (B3-12-01) transitioned via \"start\". ",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797448817408",
+      "source": "Distributive Covering (Warehouse Worker)",
+      "action": "Task TK-007 -> COMPLETED",
+      "details": "Smart Watch Series 9 (A1-02-03) transitioned via \"complete\". Dock & SKU Check Verified (12:50:17 am)",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797448803691",
+      "source": "Distributive Covering (Warehouse Worker)",
+      "action": "Task TK-004 -> Pending",
+      "details": "Paracetamol 500mg (10 boxes) (A3-01-02) transitioned via \"reject\". ",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797448802350",
+      "source": "Distributive Covering (Warehouse Worker)",
+      "action": "Task TK-004 -> IN_PROGRESS",
+      "details": "Paracetamol 500mg (10 boxes) (A3-01-02) transitioned via \"start\". ",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797448797597",
+      "source": "Distributive Covering (Warehouse Worker)",
+      "action": "Task TK-008 -> COMPLETED",
+      "details": "Organic Basmati Rice 5kg (A1-02-03) transitioned via \"complete\". Seal & Quantity Verified",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797448794786",
+      "source": "Distributive Covering (Warehouse Worker)",
+      "action": "Task TK-008 -> IN_PROGRESS",
+      "details": "Organic Basmati Rice 5kg (A1-02-03) transitioned via \"start\". Dock & SKU Check Verified (11:55:09 pm)",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797448533410",
+      "source": "Fleet Operations (Main Dashboard)",
+      "action": "Emergency Driver Replacement: Truck #TRK-4587",
+      "details": "Relief driver Amit Deshmukh (+91 98220 33411) has taken custody from Rajesh Kumar at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Vehicle resumed transit.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797448533177",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Kiran Rao to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797448532098",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Kiran Rao inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797448531882",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Kiran Rao inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797448528169",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Kiran Rao inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797448528070",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Kiran Rao inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797448513623",
+      "source": "Main Dashboard (Admin Platform)",
+      "action": "User Logged In: Admin Controller",
+      "details": "Admin Controller logged into Main Dashboard (Admin Platform) with role admin.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797448307298",
+      "source": "Distributive Covering (Warehouse Worker)",
+      "action": "Task TK-008 -> IN_PROGRESS",
+      "details": "Organic Basmati Rice 5kg (A1-02-03) transitioned via \"start\". Dock & SKU Check Verified (11:55:09 pm)",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797446553802",
+      "source": "Backhaul Intelligence Engine (Main Dashboard)",
+      "action": "Backhaul Load Assigned: Hyderabad → Nagpur",
+      "details": "TRK-7715 matched to 12T return load (₹24,000 benefit, 210 kg CO₂ saved). Order #ORD-8132 synced to Customer Portal.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797446535597",
+      "source": "Fleet Operations (Main Dashboard)",
+      "action": "Emergency Driver Replacement: Truck #TRK-4587",
+      "details": "Relief driver Kiran Rao (+91 98224 88910) has taken custody from Kiran Rao at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Vehicle resumed transit.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797446535381",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Kiran Rao to Kiran Rao (+91 98224 88910) at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797446533186",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Kiran Rao inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797446532833",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Kiran Rao inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797446448392",
+      "source": "Distributive Covering (Warehouse Worker)",
+      "action": "Task TK-007 -> IN_PROGRESS",
+      "details": "Smart Watch Series 9 (A1-02-03) transitioned via \"start\". ",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797446438870",
+      "source": "Distributive Covering (Inbound Logistics)",
+      "action": "Inbound Receipt Confirmed: INB-301",
+      "details": "TRK-2940 unloaded 120 units of Fresh Organic Produce & Cold Dairy at Cold Bay B. Temp Check: PASS.",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797445509037",
+      "source": "Distributive Covering (Warehouse Worker)",
+      "action": "Task TK-008 -> COMPLETED",
+      "details": "Organic Basmati Rice 5kg (A1-02-03) transitioned via \"complete\". Dock & SKU Check Verified (11:55:09 pm)",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797445507481",
+      "source": "Distributive Covering (Warehouse Worker)",
+      "action": "Task TK-008 -> IN_PROGRESS",
+      "details": "Organic Basmati Rice 5kg (A1-02-03) transitioned via \"start\". ",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797443918452",
+      "source": "Backhaul Intelligence Engine (Main Dashboard)",
+      "action": "Backhaul Load Assigned: Pune → Mumbai",
+      "details": "TRK-2940 matched to 8.5T return load (₹18,500 benefit, 145 kg CO₂ saved). Order #ORD-9219 synced to Customer Portal.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797443917208",
+      "source": "Backhaul Intelligence Engine (Main Dashboard)",
+      "action": "Backhaul Load Assigned: Bengaluru → Chennai",
+      "details": "TRK-4587 matched to 6T return load (₹15,000 benefit, 112 kg CO₂ saved). Order #ORD-9190 synced to Customer Portal.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797443643091",
+      "source": "Main Dashboard (Admin Platform)",
+      "action": "User Logged In: Admin Controller",
+      "details": "Admin Controller logged into Main Dashboard (Admin Platform) with role admin.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797442795983",
+      "source": "Main Platform (Supervisor Dispatch)",
+      "action": "Task TK-002 Assigned → Rohit Kumar",
+      "details": "Supervisor assigned LED TV 55\" 4K Smart Display (B3-12-01) to Rohit Kumar. Pushed to Worker Dashboard in real time.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797442607357",
+      "source": "Worker Dashboard (Warehouse Operations)",
+      "action": "User Logged In: Rohit Kumar",
+      "details": "Rohit Kumar logged into Worker Dashboard (Warehouse Operations) with role worker.",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797442603074",
+      "source": "Worker Dashboard (Warehouse Operations)",
+      "action": "User Logged In: Rohit Kumar",
+      "details": "Rohit Kumar logged into Worker Dashboard (Warehouse Operations) with role worker.",
+      "timestamp": "Just now",
+      "type": "worker"
+    },
+    {
+      "id": "ACT-1797406881203",
+      "source": "Fleet Operations (Main Dashboard)",
+      "action": "Emergency Driver Replacement: Truck #TRK-4587",
+      "details": "Relief driver Kiran Rao (+91 98224 88910) has taken custody from Kiran Rao at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Vehicle resumed transit.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406881183",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Kiran Rao to Kiran Rao (+91 98224 88910) at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406873112",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Kiran Rao inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406873084",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Kiran Rao inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406847979",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Kiran Rao (+91 98224 88910) at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406641505",
+      "source": "Fleet Operations (Main Dashboard)",
+      "action": "Emergency Driver Replacement: Truck #TRK-4587",
+      "details": "Relief driver Amit Deshmukh (+91 98220 33411) has taken custody from Rajesh Kumar at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Vehicle resumed transit.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406641461",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406638487",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406638431",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406585965",
+      "source": "LLM Chatbot Report Bridge",
+      "action": "Conversation Report Published: REP-CHAT-6413",
+      "details": "4 chat turns synced between User & Admin Dashboard. PDF & CSV exports ready.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406585941",
+      "source": "User Dashboard (Customer Care Chat)",
+      "action": "Customer Message to Care Desk",
+      "details": "Praveen: \"Summarize delivery status and temperature for order #ORD-7842\" (Order: #ORD-7842)",
+      "timestamp": "Just now",
+      "type": "user"
+    },
+    {
+      "id": "ACT-1797406472597",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406472567",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406472546",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406472472",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406472412",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Kiran Rao to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406468238",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Kiran Rao (+91 98224 88910) at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Emergency Breakdown & Driver Replacement (Vehicle Stopped on GPS). Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406371493",
+      "source": "Main Dashboard (Admin Platform)",
+      "action": "User Logged In: Admin Controller",
+      "details": "Admin Controller logged into Main Dashboard (Admin Platform) with role admin.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406367692",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406367685",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406367678",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406367673",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406367666",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406367661",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406367654",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406367648",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406367642",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406367634",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406367628",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406367621",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406367494",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406366354",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406366309",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406366244",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406366056",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406365848",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406364817",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406364761",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406364697",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406364643",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406364586",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406364543",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406364502",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406364319",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406303450",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406252590",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406252579",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406252206",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406252158",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797406207559",
+      "source": "LLM Chatbot Report Bridge",
+      "action": "Conversation Report Published: REP-CHAT-3744",
+      "details": "4 chat turns synced between User & Admin Dashboard. PDF & CSV exports ready.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797406207530",
+      "source": "User Dashboard (Customer Care Chat)",
+      "action": "Customer Message to Care Desk",
+      "details": "Praveen: \"Summarize delivery status and temperature for order #ORD-7842\" (Order: #ORD-7842)",
+      "timestamp": "Just now",
+      "type": "user"
+    },
+    {
+      "id": "ACT-1797401397252",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797401396070",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797401396043",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797401392094",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797401391829",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797401330913",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797401330834",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797401330208",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797401330051",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797401327357",
+      "source": "Fleet Operations (Main Dashboard)",
+      "action": "Emergency Driver Replacement: Truck #TRK-4587",
+      "details": "Relief driver Amit Deshmukh (+91 98220 33411) has taken custody from Vikram Singh at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Vehicle resumed transit.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797401327305",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Vikram Singh to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797401318013",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Vikram Singh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797401317949",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Vikram Singh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797400078216",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Vikram Singh (+91 98190 44521) at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797400066409",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797400066378",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399245564",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797399241188",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399241111",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399235646",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399235431",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399234612",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399234515",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399222536",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399222488",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399207582",
+      "source": "Fleet Operations (Main Dashboard)",
+      "action": "Emergency Driver Replacement: Truck #TRK-4587",
+      "details": "Relief driver Amit Deshmukh (+91 98220 33411) has taken custody from Amit Deshmukh at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Vehicle resumed transit.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797399207484",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797399190889",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399190872",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399127149",
+      "source": "Fleet Operations (Main Dashboard)",
+      "action": "Emergency Driver Replacement: Truck #TRK-4587",
+      "details": "Relief driver Amit Deshmukh (+91 98220 33411) has taken custody from Rajesh Kumar at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Vehicle resumed transit.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797399127129",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797399124161",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399124128",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399073346",
+      "source": "Fleet Operations (Main Dashboard)",
+      "action": "Emergency Driver Replacement: Truck #TRK-4587",
+      "details": "Relief driver Amit Deshmukh (+91 98220 33411) has taken custody from Rajesh Kumar at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Vehicle resumed transit.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797399073319",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Kiran Rao to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797399070167",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Kiran Rao inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797399070152",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Kiran Rao inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797398097651",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Kiran Rao (+91 98224 88910) at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797398092621",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797398092604",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797398090295",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797398090261",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797398087769",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797398087751",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797398066387",
+      "source": "Main Dashboard (Customer Care)",
+      "action": "Executive Reply to Customer",
+      "details": "Ajay Malhotra replied to Praveen: \"hi\"",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797398006219",
+      "source": "LLM Chatbot Report Bridge",
+      "action": "Conversation Report Published: REP-CHAT-4950",
+      "details": "4 chat turns synced between User & Admin Dashboard. PDF & CSV exports ready.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797398006182",
+      "source": "User Dashboard (Customer Care Chat)",
+      "action": "Customer Message to Care Desk",
+      "details": "Praveen: \"Summarize delivery status and temperature for order #ORD-7842\" (Order: #ORD-7842)",
+      "timestamp": "Just now",
+      "type": "user"
+    },
+    {
+      "id": "ACT-1797367668812",
+      "source": "LLM Chatbot Report Bridge",
+      "action": "Conversation Report Published: REP-CHAT-4793",
+      "details": "4 chat turns synced between User & Admin Dashboard. PDF & CSV exports ready.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797367668792",
+      "source": "User Dashboard (Customer Care Chat)",
+      "action": "Customer Message to Care Desk",
+      "details": "Praveen: \"Summarize delivery status and temperature for order #ORD-7842\" (Order: #ORD-7842)",
+      "timestamp": "Just now",
+      "type": "user"
+    },
+    {
+      "id": "ACT-1797367429611",
+      "source": "LLM Chatbot Report Bridge",
+      "action": "Conversation Report Published: REP-CHAT-4762",
+      "details": "4 chat turns synced between User & Admin Dashboard. PDF & CSV exports ready.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797367429591",
+      "source": "User Dashboard (Customer Care Chat)",
+      "action": "Customer Message to Care Desk",
+      "details": "Praveen: \"Summarize delivery status and temperature for order #ORD-7842\" (Order: #ORD-7842)",
+      "timestamp": "Just now",
+      "type": "user"
+    },
+    {
+      "id": "ACT-1797367022519",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Kiran Rao to Amit Deshmukh (+91 98220 33411) at Khopoli Ghat (NH-48 KM 74). Reason: Emergency Relief Handover for Khopoli Standstill. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797367019638",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Kiran Rao inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797367019609",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Kiran Rao inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797366852231",
+      "source": "Main Dashboard (Customer Care)",
+      "action": "Executive Reply to Customer",
+      "details": "Ajay Malhotra replied to Praveen: \"hi\"",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797365419638",
+      "source": "Main Platform (Supervisor Reassign)",
+      "action": "Task TK-003 Reassigned: Rohit Kumar → Vikas Patil",
+      "details": "Task reassigned. Reason: Supervisor reallocation. Updated across all dashboards.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797364759055",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Kiran Rao to Kiran Rao (+91 98224 88910) at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797364736307",
+      "source": "User Dashboard (Settings Panel)",
+      "action": "Customer Settings Updated: Praveen",
+      "details": "Praveen updated delivery address to Flat 402, Rohan Heights, Viman Nagar, Pune, MH - 411014 and SLA to P1 Urgent. Connected to Main Platform router.",
+      "timestamp": "Just now",
+      "type": "user"
+    },
+    {
+      "id": "ACT-1797364736290",
+      "source": "User Dashboard (Settings Panel)",
+      "action": "Customer Settings Updated: Praveen",
+      "details": "Praveen modified delivery destination (Flat 402, Rohan Heights, Viman Nagar, Pune, MH - 411014) and SLA tier (P1 Urgent). Synced to Main Dashboard.",
+      "timestamp": "Just now",
+      "type": "user"
+    },
+    {
+      "id": "ACT-1797364704312",
+      "source": "User Dashboard (Customer Care Chat)",
+      "action": "Customer Message to Care Desk",
+      "details": "Praveen: \"Where is my active shipment right now and what is the current ETA?\" (Order: #ORD-7842)",
+      "timestamp": "Just now",
+      "type": "user"
+    },
+    {
+      "id": "ACT-1797364581899",
+      "source": "Main Dashboard (Customer Care)",
+      "action": "Executive Reply to Customer",
+      "details": "Ajay Malhotra replied to Praveen: \"hi\"",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797363740115",
+      "source": "Fleet Operations (Main Dashboard)",
+      "action": "Emergency Driver Replacement: Truck #TRK-4587",
+      "details": "Relief driver Kiran Rao (+91 98224 88910) has taken custody from Amit Deshmukh at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Vehicle resumed transit.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797363740082",
+      "source": "Logistics Fleet Control",
+      "action": "Driver Replacement: Truck #TRK-4587",
+      "details": "Emergency chain of custody transferred from Amit Deshmukh to Kiran Rao (+91 98224 88910) at Khopoli Ghat Waypoint (NH-48 KM 74). Reason: Shift Rotation / Hours of Service (HOS) limit. Route Resumed.",
+      "timestamp": "Just now",
+      "type": "main"
+    },
+    {
+      "id": "ACT-1797363730770",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped on GPS",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Telemetry: Speed 0 km/h. Driver Amit Deshmukh inactive. Immediate relief driver replacement required!",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797363730756",
+      "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
+      "action": "🚨 Critical Incident: Truck #TRK-4587 Stopped",
+      "details": "Vehicle halted at Khopoli Ghat (NH-48 KM 74). Speed: 0 km/h. Driver Amit Deshmukh inactive. Immediate driver replacement required.",
+      "timestamp": "Just now",
+      "type": "emergency"
+    },
+    {
+      "id": "ACT-1797363717882",
+      "source": "Main Dashboard (Customer Care)",
+      "action": "Executive Reply to Customer",
+      "details": "Ajay Malhotra replied to Praveen: \"hi\"",
+      "timestamp": "Just now",
+      "type": "main"
+    },
     {
       "id": "ACT-1794084344260",
       "source": "IoT GPS Telematics (Autonomous Incident Trigger)",
@@ -2083,5 +2920,5 @@
       "alert": true
     }
   },
-  "updatedAt": "2026-11-26T20:23:31.775Z"
+  "updatedAt": "2026-12-17T10:11:36.097Z"
 }

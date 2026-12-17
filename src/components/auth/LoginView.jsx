@@ -16,6 +16,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { useSystemState } from '../../context/SystemStateContext';
+import { LanguageSelector } from '../common/LanguageSelector';
 
 export function LoginView() {
   const { login } = useSystemState();
@@ -54,12 +55,12 @@ export function LoginView() {
       id: 'worker',
       userId: 'worker',
       name: 'Rohit Kumar',
-      role: 'Warehouse Specialist',
-      dashboardName: '3. WAREHOUSE WORKER DASHBOARD',
-      description: 'Live picking and packing tasks queue, 2D floorplan navigation, barcode verification & dock staging',
+      role: 'Worker / Supervisor / Manager',
+      dashboardName: '3. DISTRIBUTIVE COVERING (WORKER)',
+      description: 'Independent Warehouse Worker Dashboard: Smart Tasks, FEFO Inventory, QR Scan, Cold-Chain, Digital Twin & Backhaul',
       icon: Package,
-      color: 'purple',
-      badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',
+      color: 'blue',
+      badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
     },
   ];
 
@@ -106,8 +107,11 @@ export function LoginView() {
             Multi-Persona Secure Login Gateway
           </h1>
           <p className="text-slate-600 text-sm max-w-xl mx-auto leading-relaxed">
-            Choose your persona below or sign in with your credentials. All three dashboards are directly linked to the central autonomous network.
+            Choose your persona below or sign in with your credentials. All three dashboards share live synchronized logistics records.
           </p>
+          <div className="pt-1 flex justify-center">
+            <LanguageSelector />
+          </div>
         </div>
 
         {/* 3 Persona Cards Grid */}

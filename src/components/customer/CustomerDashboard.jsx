@@ -41,6 +41,8 @@ import {
   CreditCard,
   Plus,
   Minus,
+  QrCode,
+  KeyRound,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useSystemState } from '../../context/SystemStateContext';
@@ -52,6 +54,7 @@ import { CustomerBillingView } from './CustomerBillingView';
 import { CustomerSupportView } from './CustomerSupportView';
 import { CustomerAIChatWidget } from './CustomerAIChatWidget';
 import { CustomerStoreView } from './CustomerStoreView';
+import { CustomerOtpBarcodeView } from './CustomerOtpBarcodeView';
 import { PlaceOrderModal } from './PlaceOrderModal';
 import { OrderDetailsModal } from './OrderDetailsModal';
 import L from 'leaflet';
@@ -72,6 +75,8 @@ export function CustomerDashboard() {
     setIsUserSettingsOpen,
     products,
     placeOrder,
+    backhaulData,
+    setCurrentRole,
   } = useSystemState();
 
   // Active sub-navigation item: 'dashboard' | 'orders' | 'store' | 'history' | 'tracking' | 'billing' | 'support'
@@ -633,6 +638,23 @@ This is an authentic computer-generated e-commerce tax invoice.
         </button>
 
         <button
+          onClick={() => setActiveNav('verify')}
+          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            activeNav === 'verify'
+              ? 'bg-blue-50 text-blue-700 border border-blue-200 shadow-2xs font-bold'
+              : 'text-slate-600 hover:bg-slate-50'
+          }`}
+        >
+          <div className="flex items-center gap-2.5">
+            <QrCode className="w-4 h-4 text-blue-600" />
+            <span>OTP &amp; Barcode Verify</span>
+          </div>
+          <span className="px-1.5 py-0.2 rounded-md bg-blue-100 text-blue-700 font-bold text-[9px]">
+            API
+          </span>
+        </button>
+
+        <button
           onClick={() => setActiveNav('billing')}
           className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
             activeNav === 'billing'
@@ -682,6 +704,34 @@ This is an authentic computer-generated e-commerce tax invoice.
       {/* 2. MAIN USER DASHBOARD WORKSPACE                          */}
       {/* ========================================================= */}
       <div className="flex-1 w-full space-y-5">
+        {/* Live Admin <-> Customer Synchronization Strip */}
+        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <span className="font-bold text-slate-900">Admin &harr; Customer Real-Time Sync</span>
+            <span className="text-slate-500">
+              {shipmentDetails?.id || 'TRK-4587'} &bull; {shipmentDetails?.currentWaypoint || 'Lonavala Corridor'} ({shipmentDetails?.speedKmH ?? 54} km/h)
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setActiveNav('verify')}
+              className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+            >
+              <KeyRound className="w-3 h-3" />
+              <span>OTP &amp; Barcode Verify</span>
+            </button>
+            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px]">
+              {backhaulData?.savingsSummary?.co2ReducedKg || 742} kg CO&#8322; Network Offset
+            </span>
+            <button
+              onClick={() => setCurrentRole('admin')}
+              className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-[11px] cursor-pointer"
+            >
+              Switch to Admin Control &rarr;
+            </button>
+          </div>
+        </div>
         {activeNav === 'dashboard' && (
           <>
             {/* Top Header Bar Matching Screenshot */}
@@ -1423,6 +1473,17 @@ This is an authentic computer-generated e-commerce tax invoice.
 
         {/* Tracking Map View */}
         {activeNav === 'tracking' && <CustomerTrackingView />}
+
+        {/* Customer OTP & Barcode Scan Verification View */}
+        {activeNav === 'verify' && (
+          <CustomerOtpBarcodeView
+            orders={uniqueOrderHistory}
+            customerProfile={customerProfileSafe}
+            preselectedOrderId={activeOrder?.id}
+            showToast={showToast}
+            onSyncRefresh={fetchAllData}
+          />
+        )}
 
         {/* Billing & Invoices View */}
         {activeNav === 'billing' && <CustomerBillingView />}

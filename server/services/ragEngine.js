@@ -120,6 +120,18 @@ export function chunkTabularCSV(csvOrOptions, optionsParam = {}) {
 /**
  * Hybrid search across document chunks (Keyword + TF-IDF Term Proximity + Reranker)
  */
+const DOMAIN_SYNONYMS = {
+  brake: ['deceleration', 'braking', 'stop', 'halted'],
+  deceleration: ['brake', 'braking', 'slowdown'],
+  cold: ['cryo', 'cryogenic', 'temperature', 'chiller', 'vaccine', 'refrigerated'],
+  temperature: ['cold', 'cryo', 'celsius', 'thermal'],
+  backhaul: ['return', 'empty', 'deadhead', 'corridor'],
+  return: ['backhaul', 'empty', 'reverse'],
+  monsoon: ['rain', 'rainfall', 'waterlogging', 'flood', 'ghat', 'weather'],
+  otp: ['handover', 'verification', 'pin', 'delivery'],
+  storage: ['rack', 'pallet', 'warehouse', 'space', 'sqft'],
+};
+
 export function searchKnowledgeChunks(chunksOrObj = [], queryParam = '', optionsParam = {}) {
   let chunks = [];
   let query = queryParam;
@@ -130,59 +142,72 @@ export function searchKnowledgeChunks(chunksOrObj = [], queryParam = '', options
     query = chunksOrObj.query || queryParam || '';
     options = {
       maxResults: chunksOrObj.maxResults || optionsParam.maxResults || 5,
-      minScore: chunksOrObj.minScore !== undefined ? chunksOrObj.minScore : (optionsParam.minScore || 0.5),
+      minScore: chunksOrObj.minScore !== undefined ? chunksOrObj.minScore : (optionsParam.minScore || 0.45),
       filterDocId: chunksOrObj.filterDocId || optionsParam.filterDocId || null,
     };
   } else {
     chunks = Array.isArray(chunksOrObj) ? chunksOrObj : [];
   }
 
-  const { maxResults = 5, minScore = 0.5, filterDocId = null } = options;
+  const { maxResults = 5, minScore = 0.45, filterDocId = null } = options;
   if (!chunks || chunks.length === 0 || !query) return [];
 
-  const queryTerms = query
+  const rawTerms = query
     .toLowerCase()
     .replace(/[^\w\s-]/g, ' ')
     .split(/\s+/)
     .filter((w) => w.length > 2);
 
-  if (queryTerms.length === 0) return [];
+  if (rawTerms.length === 0) return [];
+
+  // Expand query with domain synonyms (lower weight than exact terms)
+  const expanded = new Set(rawTerms);
+  rawTerms.forEach((t) => {
+    (DOMAIN_SYNONYMS[t] || []).forEach((syn) => expanded.add(syn));
+  });
+
+  const avgLen = Math.max(1, chunks.reduce((a, c) => a + (c.content?.length || 120), 0) / chunks.length);
 
   const scored = chunks
     .filter((c) => !filterDocId || c.document_id === filterDocId)
     .map((chunk) => {
       const contentLower = chunk.content.toLowerCase();
       let score = 0;
-      let matchedTerms = 0;
+      let matchedPrimary = 0;
 
-      // 1. Keyword overlap
-      queryTerms.forEach((term) => {
+      rawTerms.forEach((term) => {
         if (contentLower.includes(term)) {
-          matchedTerms++;
-          const regex = new RegExp(term, 'gi');
-          const occurrences = (contentLower.match(regex) || []).length;
-          score += 1.0 + Math.min(occurrences * 0.3, 1.5);
+          matchedPrimary++;
+          const occurrences = contentLower.split(term).length - 1;
+          // BM25-inspired saturation
+          const tfNorm = (occurrences * 1.6) / (occurrences + 0.6 + 0.4 * (contentLower.length / avgLen));
+          score += 1.2 + tfNorm;
         }
       });
 
-      // 2. Exact phrase match boost
+      expanded.forEach((syn) => {
+        if (!rawTerms.includes(syn) && contentLower.includes(syn)) {
+          score += 0.45;
+        }
+      });
+
+      // Exact phrase match boost
       if (contentLower.includes(query.toLowerCase().trim())) {
-        score += 4.0;
+        score += 4.5;
       }
 
-      // 3. Section title match boost
-      if (chunk.section_title && queryTerms.some((t) => chunk.section_title.toLowerCase().includes(t))) {
-        score += 1.5;
+      // Section / title match boost
+      if (chunk.section_title && rawTerms.some((t) => chunk.section_title.toLowerCase().includes(t))) {
+        score += 1.8;
       }
 
-      // 4. Term density bonus
-      const density = matchedTerms / queryTerms.length;
-      score *= 0.5 + density;
+      const density = matchedPrimary / rawTerms.length;
+      score *= 0.6 + density;
 
       return {
         chunk,
         score,
-        matchedTerms,
+        matchedTerms: matchedPrimary,
       };
     })
     .filter((s) => s.score >= minScore);

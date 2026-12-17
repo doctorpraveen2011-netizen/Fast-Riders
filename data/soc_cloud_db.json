@@ -1,0 +1,973 @@
+{
+  "digital_twin_assets": [
+    {
+      "id": "ASSET-HUB-01",
+      "asset_code": "HUB-MUM-01",
+      "name": "Main Distribution Hub (Mumbai-Pune Gateway)",
+      "asset_type": "MAIN_HUB",
+      "zone": "Sector A-1",
+      "status": "OPERATIONAL",
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "z": -4
+      },
+      "latitude": 18.96,
+      "longitude": 72.82,
+      "capacity_pct": 78.4,
+      "temperature_c": 21.2,
+      "throughput_units_hr": 1420,
+      "active_bays": 12,
+      "solar_kw": 420
+    },
+    {
+      "id": "ASSET-COLD-01",
+      "asset_code": "COLD-STG-01",
+      "name": "Cold Storage Facility (Cryo & Produce)",
+      "asset_type": "COLD_STORAGE",
+      "zone": "Sector B-2",
+      "status": "ALERT",
+      "pos": {
+        "x": 11,
+        "y": 0,
+        "z": -5
+      },
+      "latitude": 18.958,
+      "longitude": 72.825,
+      "capacity_pct": 86,
+      "temperature_c": 4.8,
+      "target_band": "2.0°C – 8.0°C",
+      "active_chillers": 6
+    },
+    {
+      "id": "ASSET-BAY-A",
+      "asset_code": "BAY-LOAD-A",
+      "name": "Loading Bay A (Automated Dock 1-6)",
+      "asset_type": "LOADING_BAY",
+      "zone": "West Apron",
+      "status": "OPERATIONAL",
+      "pos": {
+        "x": -10,
+        "y": 0,
+        "z": -1
+      },
+      "capacity_pct": 64,
+      "temperature_c": 23,
+      "docked_trucks": 4
+    },
+    {
+      "id": "ASSET-BAY-B",
+      "asset_code": "BAY-LOAD-B",
+      "name": "Loading Bay B (Express Reefer Dock)",
+      "asset_type": "LOADING_BAY",
+      "zone": "East Apron",
+      "status": "CONGESTED",
+      "pos": {
+        "x": 9,
+        "y": 0,
+        "z": 2
+      },
+      "capacity_pct": 91.5,
+      "temperature_c": 18.4,
+      "docked_trucks": 6
+    },
+    {
+      "id": "ASSET-SORT-01",
+      "asset_code": "SORT-CTR-01",
+      "name": "High-Speed Automated Sorting Center",
+      "asset_type": "SORTING_CENTER",
+      "zone": "South-West Quad",
+      "status": "OPERATIONAL",
+      "pos": {
+        "x": -11,
+        "y": 0,
+        "z": 6
+      },
+      "capacity_pct": 71.2,
+      "temperature_c": 22,
+      "parcels_per_min": 185
+    },
+    {
+      "id": "ASSET-XDOCK-01",
+      "asset_code": "XDOCK-01",
+      "name": "Express Cross-Dock Transfer Deck",
+      "asset_type": "CROSS_DOCK",
+      "zone": "Central Spine",
+      "status": "OPERATIONAL",
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "z": 6
+      },
+      "capacity_pct": 58,
+      "temperature_c": 22.8,
+      "transfer_turnaround_mins": 19
+    },
+    {
+      "id": "ASSET-PARK-01",
+      "asset_code": "PARK-YARD-01",
+      "name": "Fleet Parking & EV Charging Yard",
+      "asset_type": "FLEET_PARKING",
+      "zone": "South Yard",
+      "status": "OPERATIONAL",
+      "pos": {
+        "x": -12,
+        "y": 0,
+        "z": 12
+      },
+      "capacity_pct": 52,
+      "temperature_c": 27.5,
+      "standby_vehicles": 17
+    },
+    {
+      "id": "ASSET-REG-01",
+      "asset_code": "REG-HUB-PUNE",
+      "name": "Regional Distribution Centre (Pune Chakan)",
+      "asset_type": "REGIONAL_HUB",
+      "zone": "NH-48 Corridor",
+      "status": "OPERATIONAL",
+      "pos": {
+        "x": -13,
+        "y": 0,
+        "z": -8
+      },
+      "latitude": 18.756,
+      "longitude": 73.858,
+      "capacity_pct": 69,
+      "temperature_c": 20.6
+    },
+    {
+      "id": "ASSET-GATE-01",
+      "asset_code": "HWY-GATE-NH48",
+      "name": "Highway Gateway (NH-48 Expressway Toll)",
+      "asset_type": "HIGHWAY_GATEWAY",
+      "zone": "Highway Perimeter",
+      "status": "ALERT",
+      "pos": {
+        "x": 10,
+        "y": 0,
+        "z": 11
+      },
+      "latitude": 18.7885,
+      "longitude": 73.3426,
+      "capacity_pct": 84,
+      "rainfall_mm_hr": 34.2
+    }
+  ],
+  "logistics_incidents": [
+    {
+      "id": "INC-SIM-1797366771749",
+      "asset_id": "TRK-4587",
+      "shipment_id": "SHP-1025",
+      "incident_type": "HEAVY_RAINFALL",
+      "title": "[SIMULATED] HEAVY RAINFALL • NH-48 (Mumbai-Pune Expressway)",
+      "severity": "HIGH",
+      "status": "ACTIVE",
+      "time_label": "Just now (Sim)",
+      "occurred_at": "2026-12-15T20:32:51.749Z",
+      "recommended_action": "Authorize reroute bypass or relief pilot handover to save ₹8.1L",
+      "ml_confidence": 0.92,
+      "ml_model": "Digital Twin ML Ensemble",
+      "is_simulated": true
+    },
+    {
+      "id": "INC-2026-01",
+      "asset_id": "TRK-4587",
+      "shipment_id": "SHP-1025",
+      "incident_type": "HEAVY_RAINFALL",
+      "title": "TRK-4587 • NH-48 Heavy Rainfall & Waterlogging",
+      "severity": "HIGH",
+      "status": "ACTIVE",
+      "time_label": "2 min ago",
+      "occurred_at": "2026-12-15T20:28:45.641Z",
+      "recommended_action": "Divert via Khopoli Express Elevated Flyover (+14 mins ETA buffer, avoids 48 min flood stall)",
+      "ml_confidence": 0.942,
+      "ml_model": "IsolationForest + XGBoost",
+      "is_simulated": false
+    },
+    {
+      "id": "INC-2026-02",
+      "asset_id": "SHP-7731",
+      "shipment_id": "SHP-7731",
+      "incident_type": "TEMPERATURE_EXCURSION",
+      "title": "SHP-7731 • Reefer Temperature Drift (+7.9°C)",
+      "severity": "MEDIUM",
+      "status": "ACTIVE",
+      "time_label": "5 min ago",
+      "occurred_at": "2026-12-15T20:28:45.641Z",
+      "recommended_action": "Engage secondary cryo-compressor & prioritize Dock B unload slot",
+      "ml_confidence": 0.894,
+      "ml_model": "XGBoost Thermal Classifier",
+      "is_simulated": false
+    },
+    {
+      "id": "INC-2026-03",
+      "asset_id": "TRK-2190",
+      "shipment_id": "SHP-2190",
+      "incident_type": "ROUTE_DEVIATION",
+      "title": "TRK-2190 • Geofence Route Deviation (+280m)",
+      "severity": "LOW",
+      "status": "ACTIVE",
+      "time_label": "8 min ago",
+      "occurred_at": "2026-12-15T20:28:45.641Z",
+      "recommended_action": "Confirm fuel bay detour with driver telemetry OTP",
+      "ml_confidence": 0.815,
+      "ml_model": "DBSCAN + Kalman Filter",
+      "is_simulated": false
+    },
+    {
+      "id": "INC-2026-04",
+      "asset_id": "ASSET-BAY-B",
+      "shipment_id": "SHP-8812",
+      "incident_type": "WAREHOUSE_CONGESTION",
+      "title": "WAREHOUSE-04 / Bay B • Dock Congestion",
+      "severity": "MEDIUM",
+      "status": "ACTIVE",
+      "time_label": "12 min ago",
+      "occurred_at": "2026-12-15T20:28:45.641Z",
+      "recommended_action": "Reassign 2 incoming reefers to Cross-Dock Transfer Deck",
+      "ml_confidence": 0.871,
+      "ml_model": "Queue Bottleneck Predictor",
+      "is_simulated": false
+    }
+  ],
+  "recovery_recommendations": [
+    {
+      "id": "REC-1797366771749",
+      "incident_id": "INC-SIM-1797366771749",
+      "strategy_name": "Autonomous Recovery Proposal for HEAVY RAINFALL",
+      "affected_vehicles": [
+        "TRK-4587",
+        "TRK-2940"
+      ],
+      "alternative_route": "Express Elevated Bypass Corridor (NH-48 Alt)",
+      "revised_eta_mins": 20,
+      "additional_cost_inr": 3400,
+      "delay_avoided_mins": 117,
+      "cost_saved_inr": 806000,
+      "status": "PENDING_APPROVAL",
+      "created_at": "2026-12-15T20:32:51.749Z"
+    },
+    {
+      "id": "REC-001",
+      "incident_id": "INC-2026-01",
+      "strategy_name": "Khopoli Express Elevated Flyover Bypass + Standby Relief Pilot",
+      "affected_vehicles": [
+        "TRK-4587",
+        "TRK-2940"
+      ],
+      "alternative_route": "NH-48 KM 68 -> Khopoli Elevated Bypass -> Lonavala Exit 2",
+      "revised_eta_mins": 18,
+      "additional_cost_inr": 2850,
+      "delay_avoided_mins": 150,
+      "cost_saved_inr": 185000,
+      "status": "PENDING_APPROVAL",
+      "created_at": "2026-12-15T20:28:45.641Z"
+    }
+  ],
+  "simulation_runs": [
+    {
+      "id": "SIM-1797366771749",
+      "scenario_type": "HEAVY_RAINFALL",
+      "corridor": "NH-48 (Mumbai-Pune Expressway)",
+      "horizon_hours": 6,
+      "affected_vehicles": 4,
+      "affected_shipments": 7,
+      "estimated_delay_mins": 150,
+      "estimated_cost_impact_inr": 1240000,
+      "dbscan_risk_zone": "NH-48 (Mumbai-Pune Expressway) (2 DBSCAN spatial clusters)",
+      "model_explanations": [
+        {
+          "model": "Isolation Forest",
+          "score": 0.86,
+          "insight": "Simulated HEAVY_RAINFALL creates abnormal kinematics vector"
+        },
+        {
+          "model": "XGBoost Severity",
+          "confidence": 0.92,
+          "insight": "High probability of SLA breach unless bypass executed"
+        }
+      ],
+      "initiated_by": "admin",
+      "is_simulated": true,
+      "created_at": "2026-12-15T20:32:51.749Z"
+    },
+    {
+      "id": "SIM-INIT-01",
+      "scenario_type": "HEAVY_RAINFALL",
+      "corridor": "NH-48 (Mumbai-Pune Expressway)",
+      "horizon_hours": 6,
+      "affected_vehicles": 4,
+      "affected_shipments": 7,
+      "estimated_delay_mins": 150,
+      "estimated_cost_impact_inr": 1240000,
+      "dbscan_risk_zone": "Khopoli Ghat KM 74 Cluster (Radius 4.2 km)",
+      "model_explanations": [
+        {
+          "model": "Isolation Forest",
+          "score": 0.84,
+          "insight": "Abnormal deceleration + sustained low velocity cluster detected"
+        },
+        {
+          "model": "XGBoost ETA",
+          "confidence": 0.942,
+          "insight": "Forecasts +2.5h delay without elevated flyover diversion"
+        },
+        {
+          "model": "DBSCAN Clustering",
+          "clusters": 2,
+          "insight": "High-density rainfall bottleneck around KM 74 incline"
+        }
+      ],
+      "initiated_by": "admin",
+      "is_simulated": true,
+      "created_at": "2026-12-15T20:28:45.641Z"
+    }
+  ],
+  "early_warning_threshold": 15,
+  "security_events": [
+    {
+      "id": "SEC-EV-101",
+      "event_type": "API_SPIKE",
+      "source_ip": "103.48.198.12",
+      "actor_user_id": "ext_webhook_client",
+      "affected_asset": "/api/shipments/bulk-export",
+      "severity": "MEDIUM",
+      "risk_contribution": 18.4,
+      "isolation_forest_score": 0.72,
+      "xgboost_threat_class": "SUSPICIOUS_API_SCRAPING",
+      "explanation": "Request burst 134 req/min from unfamiliar ASN; threshold 15% early warning triggered.",
+      "is_demonstration": true,
+      "occurred_at": "2026-12-15T20:28:45.641Z"
+    },
+    {
+      "id": "SEC-EV-102",
+      "event_type": "AUTH_FAILURE",
+      "source_ip": "185.220.101.44",
+      "actor_user_id": "admin_probe",
+      "affected_asset": "/api/auth/login",
+      "severity": "MEDIUM",
+      "risk_contribution": 14.2,
+      "isolation_forest_score": 0.68,
+      "xgboost_threat_class": "CREDENTIAL_STUFFING_PROBE",
+      "explanation": "4 consecutive failed password attempts from distant geolocation.",
+      "is_demonstration": true,
+      "occurred_at": "2026-12-15T20:28:45.641Z"
+    },
+    {
+      "id": "SEC-EV-103",
+      "event_type": "BULK_EXPORT",
+      "source_ip": "10.24.8.19",
+      "actor_user_id": "ops_temp_04",
+      "affected_asset": "sensitive_data_assets:driver_pii",
+      "severity": "HIGH",
+      "risk_contribution": 24.5,
+      "isolation_forest_score": 0.86,
+      "xgboost_threat_class": "DATA_EXFILTRATION_ATTEMPT",
+      "explanation": "Attempted unmasked CSV export of 1,420 driver phone/bank records blocked automatically by DLP policy.",
+      "is_demonstration": true,
+      "occurred_at": "2026-12-15T20:28:45.641Z"
+    }
+  ],
+  "security_alerts": [
+    {
+      "id": "SOC-ALT-001",
+      "event_id": "SEC-EV-103",
+      "risk_score": 24.5,
+      "risk_tier": "EARLY_WARNING",
+      "badge": "Early warning",
+      "title": "Potential Unmasked Driver PII Bulk Export Intercepted",
+      "affected_asset": "PostgreSQL / sensitive_data_assets (driver_records)",
+      "affected_account": "op***@distributive.io",
+      "explainable_factors": [
+        {
+          "feature": "Sensitive-Data Download Volume",
+          "contribution": "+12.8%",
+          "detail": "1,420 restricted records requested outside billing window"
+        },
+        {
+          "feature": "Unusual Database Query Spike",
+          "contribution": "+7.4%",
+          "detail": "Full table scan instead of paginated tracking query"
+        },
+        {
+          "feature": "Isolation Forest Behavioral Score",
+          "contribution": "+4.3%",
+          "detail": "0.86 anomaly score vs 30-day session baseline"
+        }
+      ],
+      "status": "CONTAINED",
+      "is_demonstration": true,
+      "created_at": "2026-12-15T20:28:45.641Z"
+    },
+    {
+      "id": "SOC-ALT-002",
+      "event_id": "SEC-EV-101",
+      "risk_score": 18.4,
+      "risk_tier": "EARLY_WARNING",
+      "badge": "Early warning",
+      "title": "Abnormal API Frequency on Shipment Telemetry Endpoint",
+      "affected_asset": "API Gateway /api/shipments",
+      "affected_account": "ext_webhook_client",
+      "explainable_factors": [
+        {
+          "feature": "Abnormal API Request Frequency",
+          "contribution": "+11.2%",
+          "detail": "134 req/min vs 28 req/min baseline"
+        },
+        {
+          "feature": "Unusual Login Geolocation",
+          "contribution": "+7.2%",
+          "detail": "New IP range detected"
+        }
+      ],
+      "status": "CONTAINED",
+      "is_demonstration": true,
+      "created_at": "2026-12-15T20:28:45.641Z"
+    }
+  ],
+  "sensitive_data_assets": [
+    {
+      "id": "DLP-01",
+      "asset_name": "Customer Profiles & Home Delivery Coordinates",
+      "category": "PII / CUSTOMER_INFO",
+      "classification": "CONFIDENTIAL",
+      "record_count": 14820,
+      "sample_masked": "pr***@email.com | +91-XXXXXX5678",
+      "is_masked": true,
+      "is_encrypted": true,
+      "encryption_standard": "AES-256-GCM",
+      "blocked_export_attempts": 2,
+      "last_scanned_at": "2026-12-15T20:28:45.641Z"
+    },
+    {
+      "id": "DLP-02",
+      "asset_name": "Driver Licenses & Payout Bank Accounts",
+      "category": "DRIVER_PII / BANK_ACCOUNT",
+      "classification": "RESTRICTED",
+      "record_count": 1420,
+      "sample_masked": "ACCT: XXXX-XXXX-8839 | +91-XXXXXX8910",
+      "is_masked": true,
+      "is_encrypted": true,
+      "encryption_standard": "AWS KMS CMK + AES-256",
+      "blocked_export_attempts": 5,
+      "last_scanned_at": "2026-12-15T20:28:45.641Z"
+    },
+    {
+      "id": "DLP-03",
+      "asset_name": "Google Maps, Gemini & Carrier Webhook Keys",
+      "category": "API_KEYS / ACCESS_TOKENS",
+      "classification": "RESTRICTED",
+      "record_count": 18,
+      "sample_masked": "AIza••••••••8910",
+      "is_masked": true,
+      "is_encrypted": true,
+      "encryption_standard": "AWS Secrets Manager",
+      "blocked_export_attempts": 3,
+      "last_scanned_at": "2026-12-15T20:28:45.641Z"
+    },
+    {
+      "id": "DLP-04",
+      "asset_name": "Cargo Manifests, Pharma SLAs & Contracts",
+      "category": "SHIPMENT_CONFIDENTIAL / INTERNAL_DOCS",
+      "classification": "INTERNAL",
+      "record_count": 3420,
+      "sample_masked": "SOP-COLD-CHAIN-2026 (SHA-256 Sealed)",
+      "is_masked": false,
+      "is_encrypted": true,
+      "encryption_standard": "S3 SSE-KMS",
+      "blocked_export_attempts": 0,
+      "last_scanned_at": "2026-12-15T20:28:45.641Z"
+    }
+  ],
+  "access_audit_logs": [
+    {
+      "id": "AUD-1797498160100",
+      "actor_id": "admin",
+      "actor_role": "admin",
+      "action": "AWS_FEATURE_WORKLOAD_OPTIMIZED",
+      "resource": "ECS 2->5 tasks | S3-OPT-60100",
+      "decision": "ALLOW",
+      "ip_address": "127.0.0.1",
+      "logged_at": "2026-12-17T09:02:40.101Z"
+    },
+    {
+      "id": "AUD-HF-104",
+      "actor": "catalog-client (fan shop)",
+      "action": "GET /department/fan%20shop/category/water%20sports/product/Pelican%2",
+      "ip_address": "136.108.56.242",
+      "status": "200 OK",
+      "timestamp": "9/1/2017 6:01"
+    },
+    {
+      "id": "AUD-HF-102",
+      "actor": "catalog-client (apparel)",
+      "action": "GET /department/apparel/category/featured%20shops/product/adidas%20K",
+      "ip_address": "215.143.180.0",
+      "status": "200 OK",
+      "timestamp": "9/1/2017 6:00"
+    },
+    {
+      "id": "AUD-HF-101",
+      "actor": "catalog-client (fan shop)",
+      "action": "GET /department/fan%20shop/category/hunting%20&%20shooting/product/T",
+      "ip_address": "206.56.112.1",
+      "status": "200 OK",
+      "timestamp": "9/1/2017 6:00"
+    },
+    {
+      "id": "AUD-HF-100",
+      "actor": "catalog-client (fitness)",
+      "action": "GET /department/fitness/category/baseball%20&%20softball/product/adi",
+      "ip_address": "37.97.182.65",
+      "status": "200 OK",
+      "timestamp": "9/1/2017 6:00"
+    },
+    {
+      "id": "AUD-1797406772813",
+      "actor_id": "admin",
+      "actor_role": "admin",
+      "action": "AWS_ECS_SERVICE_SCALED",
+      "resource": "distributive-covering-production",
+      "decision": "ALLOW",
+      "ip_address": "127.0.0.1",
+      "logged_at": "2026-12-16T07:39:32.813Z"
+    },
+    {
+      "id": "AUD-1797406772801",
+      "actor_id": "admin",
+      "actor_role": "admin",
+      "action": "AWS_ECS_SERVICE_SCALED",
+      "resource": "distributive-covering-production",
+      "decision": "ALLOW",
+      "ip_address": "127.0.0.1",
+      "logged_at": "2026-12-16T07:39:32.801Z"
+    },
+    {
+      "id": "AUD-1797406696423",
+      "actor_id": "admin",
+      "actor_role": "admin",
+      "action": "AWS_ECS_SERVICE_SCALED",
+      "resource": "distributive-covering-production",
+      "decision": "ALLOW",
+      "ip_address": "127.0.0.1",
+      "logged_at": "2026-12-16T07:38:16.423Z"
+    },
+    {
+      "id": "AUD-1797406696388",
+      "actor_id": "admin",
+      "actor_role": "admin",
+      "action": "AWS_ECS_SERVICE_SCALED",
+      "resource": "distributive-covering-production",
+      "decision": "ALLOW",
+      "ip_address": "127.0.0.1",
+      "logged_at": "2026-12-16T07:38:16.389Z"
+    },
+    {
+      "id": "AUD-1797401350149",
+      "actor_id": "admin",
+      "actor_role": "admin",
+      "action": "INCIDENT_RESPONSE_CONTAINED",
+      "resource": "alert:SOC-ALT-002",
+      "decision": "ALLOW",
+      "ip_address": "127.0.0.1",
+      "logged_at": "2026-12-16T06:09:10.150Z"
+    },
+    {
+      "id": "AUD-1797399748280",
+      "actor_id": "admin",
+      "actor_role": "admin",
+      "action": "AWS_ECS_SERVICE_SCALED",
+      "resource": "distributive-covering-production",
+      "decision": "ALLOW",
+      "ip_address": "127.0.0.1",
+      "logged_at": "2026-12-16T05:42:28.280Z"
+    },
+    {
+      "id": "AUD-1797399659435",
+      "actor_id": "admin",
+      "actor_role": "admin",
+      "action": "AWS_ECS_SERVICE_SCALED",
+      "resource": "distributive-covering-production",
+      "decision": "ALLOW",
+      "ip_address": "127.0.0.1",
+      "logged_at": "2026-12-16T05:40:59.435Z"
+    },
+    {
+      "id": "AUD-1797399659429",
+      "actor_id": "admin",
+      "actor_role": "admin",
+      "action": "AWS_ECS_SERVICE_SCALED",
+      "resource": "distributive-covering-production",
+      "decision": "ALLOW",
+      "ip_address": "127.0.0.1",
+      "logged_at": "2026-12-16T05:40:59.429Z"
+    },
+    {
+      "id": "AUD-1797366707179",
+      "actor_id": "admin",
+      "actor_role": "admin",
+      "action": "INCIDENT_RESPONSE_CONTAINED",
+      "resource": "alert:SOC-ALT-001",
+      "decision": "ALLOW",
+      "ip_address": "127.0.0.1",
+      "logged_at": "2026-12-15T20:31:47.180Z"
+    },
+    {
+      "id": "AUD-9001",
+      "actor_id": "admin",
+      "actor_role": "admin",
+      "action": "SOC_EARLY_WARNING_THRESHOLD_VERIFIED",
+      "resource": "/api/soc/risk-evaluate",
+      "decision": "ALLOW",
+      "ip_address": "127.0.0.1",
+      "logged_at": "2026-12-15T20:28:45.641Z"
+    }
+  ],
+  "vulnerability_findings": [
+    {
+      "id": "CISA-01",
+      "scanner": "CISA_KEV_FEED",
+      "package_or_file": "Apple / Multiple Products",
+      "cve_or_rule": "CVE-2022-32793",
+      "severity": "HIGH",
+      "status": "ADVISORY_TRACKED",
+      "remediation": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "detected_at": "2026-12-16"
+    },
+    {
+      "id": "CISA-02",
+      "scanner": "CISA_KEV_FEED",
+      "package_or_file": "Apple / Multiple Products",
+      "cve_or_rule": "CVE-2022-26771",
+      "severity": "HIGH",
+      "status": "ADVISORY_TRACKED",
+      "remediation": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "detected_at": "2026-12-16"
+    },
+    {
+      "id": "CISA-03",
+      "scanner": "CISA_KEV_FEED",
+      "package_or_file": "Google / Chromium",
+      "cve_or_rule": "CVE-2024-3157",
+      "severity": "HIGH",
+      "status": "ADVISORY_TRACKED",
+      "remediation": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "detected_at": "2026-12-16"
+    },
+    {
+      "id": "CISA-04",
+      "scanner": "CISA_KEV_FEED",
+      "package_or_file": "SAP / NetWeaver AS ABAP and ABAP Platform",
+      "cve_or_rule": "CVE-2026-120017",
+      "severity": "HIGH",
+      "status": "ADVISORY_TRACKED",
+      "remediation": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "detected_at": "2026-12-16"
+    },
+    {
+      "id": "CISA-05",
+      "scanner": "CISA_KEV_FEED",
+      "package_or_file": "Vercel / Next.js",
+      "cve_or_rule": "CVE-2025-29927",
+      "severity": "HIGH",
+      "status": "ADVISORY_TRACKED",
+      "remediation": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+      "detected_at": "2026-12-16"
+    },
+    {
+      "id": "CISA-06",
+      "scanner": "CISA_KEV_FEED",
+      "package_or_file": "Claris / FileMaker Server",
+      "cve_or_rule": "CVE-2026-86934",
+      "severity": "HIGH",
+      "status": "ADVISORY_TRACKED",
+      "remediation": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "detected_at": "2026-12-16"
+    },
+    {
+      "id": "CISA-07",
+      "scanner": "CISA_KEV_FEED",
+      "package_or_file": "Veeam / Service Provider Console",
+      "cve_or_rule": "CVE-2026-58072",
+      "severity": "HIGH",
+      "status": "ADVISORY_TRACKED",
+      "remediation": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "detected_at": "2026-12-16"
+    },
+    {
+      "id": "CISA-08",
+      "scanner": "CISA_KEV_FEED",
+      "package_or_file": "Veeam / Service Provider Console",
+      "cve_or_rule": "CVE-2026-58073",
+      "severity": "HIGH",
+      "status": "ADVISORY_TRACKED",
+      "remediation": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "detected_at": "2026-12-16"
+    }
+  ],
+  "deployment_history": [
+    {
+      "id": "DEP-1797398293167",
+      "commit_sha": "e2b2510",
+      "environment": "staging",
+      "pipeline_status": "PASSED",
+      "tests_passed": 52,
+      "tests_failed": 0,
+      "security_gate_passed": true,
+      "deployed_by": "admin",
+      "deployed_at": "2026-12-16T05:18:13.167Z"
+    },
+    {
+      "id": "DEP-1797398292505",
+      "commit_sha": "c381462",
+      "environment": "staging",
+      "pipeline_status": "PASSED",
+      "tests_passed": 52,
+      "tests_failed": 0,
+      "security_gate_passed": true,
+      "deployed_by": "admin",
+      "deployed_at": "2026-12-16T05:18:12.505Z"
+    },
+    {
+      "id": "DEP-2026-014",
+      "commit_sha": "54b4022",
+      "environment": "production",
+      "pipeline_status": "PASSED",
+      "tests_passed": 48,
+      "tests_failed": 0,
+      "security_gate_passed": true,
+      "deployed_by": "github-actions[bot]",
+      "deployed_at": "2026-12-15T20:28:45.641Z"
+    },
+    {
+      "id": "DEP-2026-013",
+      "commit_sha": "d42f17d",
+      "environment": "staging",
+      "pipeline_status": "PASSED",
+      "tests_passed": 44,
+      "tests_failed": 0,
+      "security_gate_passed": true,
+      "deployed_by": "admin",
+      "deployed_at": "2026-12-15T20:28:45.641Z"
+    }
+  ],
+  "incident_response_actions": [
+    {
+      "id": "IR-1797401350149",
+      "alert_id": "SOC-ALT-002",
+      "step_number": 1,
+      "action_name": "Administrator Containment: Revoke Session & Seal Forensic Log",
+      "requires_authorization": true,
+      "authorized_by": "admin",
+      "execution_status": "EXECUTED",
+      "forensic_hash": "9c0dbcf0b68cb5284d9018f088efb98b9c918937798bbd41b7a5a4ad906de28e",
+      "executed_at": "2026-12-16T06:09:10.149Z"
+    },
+    {
+      "id": "IR-1797366707179",
+      "alert_id": "SOC-ALT-001",
+      "step_number": 3,
+      "action_name": "Administrator Containment: Revoke Session & Seal Forensic Log",
+      "requires_authorization": true,
+      "authorized_by": "admin",
+      "execution_status": "EXECUTED",
+      "forensic_hash": "e126413da0907e6ad92550ea0e9133d7fcb4bc263c13799d881a659e2f81e525",
+      "executed_at": "2026-12-15T20:31:47.179Z"
+    },
+    {
+      "id": "IR-STEP-1",
+      "alert_id": "SOC-ALT-001",
+      "step_number": 1,
+      "action_name": "Automated DLP Export Block & Token Scope Audit",
+      "requires_authorization": false,
+      "authorized_by": "SOAR-Policy-Engine",
+      "execution_status": "EXECUTED",
+      "forensic_hash": "3308acf32b4451db3248c51249afd7b7ad091b443b38e914f14445c10cf46b73",
+      "executed_at": "2026-12-15T20:28:45.641Z"
+    },
+    {
+      "id": "IR-STEP-2",
+      "alert_id": "SOC-ALT-001",
+      "step_number": 2,
+      "action_name": "Isolate Session & Require MFA Re-verification for ops_temp_04",
+      "requires_authorization": true,
+      "authorized_by": null,
+      "execution_status": "PENDING",
+      "forensic_hash": null,
+      "executed_at": null
+    }
+  ],
+  "legal_adviser_notes": [
+    {
+      "id": "LEG-01",
+      "title": "Data Protection & DLP Incident Brief (SOC-ALT-001)",
+      "linked_incident_id": "SOC-ALT-001",
+      "technical_findings": "1,420 restricted driver payout/PII export attempt was blocked before egress via DLP mask verification.",
+      "legal_interpretation": "Relevant Indian statutory framework: Digital Personal Data Protection Act, 2023 (Section 8 obligations on Data Fiduciary safeguards) and Information Technology Act, 2000 (Section 43A reasonable security practices).",
+      "unverified_assumptions": "Attribution to specific operator intent remains pending forensic session review.",
+      "status": "VERIFIED_EVIDENCE_LINKED",
+      "created_at": "2026-12-15T20:28:45.641Z"
+    },
+    {
+      "id": "LEG-02",
+      "title": "NH-48 Monsoon Force Majeure & SLA Mitigation Notice (TRK-4587)",
+      "linked_incident_id": "INC-2026-01",
+      "technical_findings": "Kalman-filtered GPS + Roads API confirmed highway standstill caused by 34.2 mm/hr rainfall at Khopoli KM 74.",
+      "legal_interpretation": "Motor Vehicles Act, 1988 highway safety compliance & Carrier SLA force majeure mitigation clause triggered with elevated flyover reroute.",
+      "unverified_assumptions": "Final toll/recovery surcharge reconciliation pending carrier invoice submission.",
+      "status": "READY_FOR_COUNSEL",
+      "created_at": "2026-12-15T20:28:45.641Z"
+    }
+  ],
+  "aws_cluster_state": {
+    "region": "ap-south-1",
+    "clusterName": "distributive-covering-production",
+    "serviceName": "distributive-covering-service",
+    "desiredTasks": 5,
+    "runningTasks": 5,
+    "minTasks": 2,
+    "maxTasks": 8,
+    "targetCpuUtilization": 75,
+    "fargateCpu": 1024,
+    "fargateMemoryMb": 2048,
+    "autoScalingEnabled": true,
+    "lambdaInvocations24h": 14820,
+    "sqsQueueDepth": 12,
+    "snsTopicsActive": 2,
+    "lastScaledAt": "2026-12-16T07:39:32.813Z",
+    "lastOptimizedAt": "2026-12-17T09:02:40.100Z",
+    "optimizationReason": "Workload: 9 active shipments, 4 disruptions, 9 queue events"
+  },
+  "cloudwatch_alarms": [
+    {
+      "id": "CW-ECS-CPU",
+      "alarmName": "ECS Fargate High CPU Utilization (>75%)",
+      "namespace": "AWS/ECS",
+      "metric": "CPUUtilization",
+      "threshold": "75%",
+      "currentValue": "Normal Baseline",
+      "state": "OK",
+      "severity": "High",
+      "lastEvaluatedAt": "2026-12-16T07:39:32.861Z"
+    },
+    {
+      "id": "CW-RDS-CONN",
+      "alarmName": "RDS PostgreSQL 16 Connection Saturation",
+      "namespace": "AWS/RDS",
+      "metric": "DatabaseConnections",
+      "threshold": "80 conn",
+      "currentValue": "18 conn",
+      "state": "OK",
+      "severity": "High",
+      "lastEvaluatedAt": "2026-12-16T05:40:16.719Z"
+    },
+    {
+      "id": "CW-ML-HEALTH",
+      "alarmName": "FastAPI / SageMaker ML Sidecar Availability",
+      "namespace": "Distributive/ML",
+      "metric": "EndpointHealthCheck",
+      "threshold": "100% Healthy",
+      "currentValue": "Healthy (8001)",
+      "state": "OK",
+      "severity": "Critical",
+      "lastEvaluatedAt": "2026-12-16T05:40:16.719Z"
+    },
+    {
+      "id": "CW-SOC-15PCT",
+      "alarmName": "SOC Early-Warning Anomaly Threshold (>=15%)",
+      "namespace": "Distributive/SOC",
+      "metric": "EarlyWarningRiskScore",
+      "threshold": "15%",
+      "currentValue": "24.0% (Sampled)",
+      "state": "OK",
+      "severity": "Warning",
+      "lastEvaluatedAt": "2026-12-16T05:40:16.719Z"
+    },
+    {
+      "id": "CW-SQS-LAG",
+      "alarmName": "SQS Telematics Queue Approximate Age",
+      "namespace": "AWS/SQS",
+      "metric": "ApproximateAgeOfOldestMessage",
+      "threshold": "30s",
+      "currentValue": "1.4s",
+      "state": "OK",
+      "severity": "Medium",
+      "lastEvaluatedAt": "2026-12-16T05:40:16.719Z"
+    }
+  ],
+  "aws_s3_sync_jobs": [
+    {
+      "id": "S3-OPT-60100",
+      "bucket": "distributive-covering-evidence-production",
+      "kmsKey": "Local SHA-256 KMS Simulation",
+      "objectsSynced": 39,
+      "label": "Auto-Optimized Snapshot (3930 Delhivery + 8 CISA CVEs)",
+      "sha256Digest": "cd07a8826c402fa7bfa9306bd2656b3164fdf086e7705ed424bf23a2bb466db8",
+      "mode": "LOCAL_SEALED_VAULT",
+      "syncedAt": "2026-12-17T09:02:40.100Z"
+    },
+    {
+      "id": "S3-SYNC-72826",
+      "bucket": "distributive-covering-evidence-production",
+      "kmsKey": "Local SHA-256 KMS Simulation",
+      "objectsSynced": 15,
+      "label": "Automated E2E S3 Vault Test",
+      "sha256Digest": "117c0490866be3e8abc4bcc781e07bd69e53f788c01bf6973e9edc4577e90d56",
+      "mode": "LOCAL_SEALED_VAULT",
+      "syncedAt": "2026-12-16T07:39:32.826Z"
+    },
+    {
+      "id": "S3-SYNC-96445",
+      "bucket": "distributive-covering-evidence-production",
+      "kmsKey": "Local SHA-256 KMS Simulation",
+      "objectsSynced": 15,
+      "label": "Automated E2E S3 Vault Test",
+      "sha256Digest": "3bd8d917d36ebf379562a4f78cd06e9870ff6b9aac00cd69336deaddb0ea1629",
+      "mode": "LOCAL_SEALED_VAULT",
+      "syncedAt": "2026-12-16T07:38:16.445Z"
+    },
+    {
+      "id": "S3-SYNC-59440",
+      "bucket": "distributive-covering-evidence-production",
+      "kmsKey": "Local SHA-256 KMS Simulation",
+      "objectsSynced": 15,
+      "label": "Automated E2E S3 Vault Test",
+      "sha256Digest": "9c16c14798434addf93c4cd6007fc1e8364fa980fa9b3f74f461bb73369636e1",
+      "mode": "LOCAL_SEALED_VAULT",
+      "syncedAt": "2026-12-16T05:40:59.440Z"
+    },
+    {
+      "id": "S3-SYNC-001",
+      "bucket": "distributive-covering-evidence-production",
+      "kmsKey": "Local SHA-256 KMS Simulation",
+      "objectsSynced": 42,
+      "sha256Digest": "06de3b6d5041ccb888547c68ab4384e2e820ce34bf90ce32892cea1294733a8e",
+      "mode": "LOCAL_SEALED_VAULT",
+      "syncedAt": "2026-12-16T05:40:16.719Z"
+    }
+  ],
+  "ml_dataset_evaluation": {
+    "dataset": "Kaggle Delhivery Indian Logistics Dataset (delhivery_data.csv)",
+    "model_version": "DC-XGB-Delhivery-v1.0",
+    "total_rows_cleaned": 3930,
+    "train_rows": 2947,
+    "test_rows": 983,
+    "split_method": "Chronological by trip_creation_time (75/25 holdout)",
+    "accuracy": 0.6521,
+    "precision_macro": 0.6895,
+    "recall_macro": 0.5976,
+    "macro_f1": 0.6279,
+    "isolation_forest_anomalies_in_test": 137,
+    "feature_columns": [
+      "actual_distance_to_destination",
+      "osrm_time",
+      "osrm_distance",
+      "start_scan_to_end_scan",
+      "segment_actual_time",
+      "segment_osrm_time",
+      "segment_osrm_distance"
+    ],
+    "evaluated_at": "2026-12-17T10:02:26.658960+00:00"
+  }
+}

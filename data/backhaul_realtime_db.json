@@ -1,0 +1,209 @@
+{
+  "opportunities": [
+    {
+      "id": "BHL-401",
+      "origin": "Bengaluru",
+      "destination": "Chennai",
+      "routeLabel": "Bengaluru → Chennai",
+      "tonnes": 6,
+      "expectedBenefitInr": 15000,
+      "profitability": "High Profitability",
+      "matchScorePct": 96,
+      "co2SavedKg": 112,
+      "emptyKmSaved": 346,
+      "truckId": "TRK-4587",
+      "cargoType": "Electronics & Retail Consolidations",
+      "coldChainRequired": false,
+      "status": "ASSIGNED",
+      "assignedToCustomer": "Praveen (Consolidated Corridor)",
+      "createdAt": "2026-12-16T17:57:00.284Z",
+      "assignedAt": "2026-12-16T17:58:37.199Z",
+      "assignedBy": "Admin Controller"
+    },
+    {
+      "id": "BHL-402",
+      "origin": "Pune",
+      "destination": "Mumbai",
+      "routeLabel": "Pune → Mumbai",
+      "tonnes": 8.5,
+      "expectedBenefitInr": 18500,
+      "profitability": "High Profitability",
+      "matchScorePct": 94,
+      "co2SavedKg": 145,
+      "emptyKmSaved": 152,
+      "truckId": "TRK-2940",
+      "cargoType": "Cryogenic Pharma & Vaccines (4°C)",
+      "coldChainRequired": true,
+      "status": "ASSIGNED",
+      "assignedToCustomer": "MedCare Mumbai / Praveen",
+      "createdAt": "2026-12-16T17:57:00.284Z",
+      "assignedAt": "2026-12-16T17:58:38.452Z",
+      "assignedBy": "Admin Controller"
+    },
+    {
+      "id": "BHL-403",
+      "origin": "Hyderabad",
+      "destination": "Nagpur",
+      "routeLabel": "Hyderabad → Nagpur",
+      "tonnes": 12,
+      "expectedBenefitInr": 24000,
+      "profitability": "High Profitability",
+      "matchScorePct": 91,
+      "co2SavedKg": 210,
+      "emptyKmSaved": 500,
+      "truckId": "TRK-7715",
+      "cargoType": "Industrial Spare Assemblies",
+      "coldChainRequired": false,
+      "status": "ASSIGNED",
+      "assignedToCustomer": "Enterprise Hub",
+      "createdAt": "2026-12-16T17:57:00.284Z",
+      "assignedAt": "2026-12-16T18:42:33.801Z",
+      "assignedBy": "Admin Controller"
+    },
+    {
+      "id": "BHL-404",
+      "origin": "Ahmedabad",
+      "destination": "Surat",
+      "routeLabel": "Ahmedabad → Surat",
+      "tonnes": 4.2,
+      "expectedBenefitInr": 9800,
+      "profitability": "Moderate Profitability",
+      "matchScorePct": 88,
+      "co2SavedKg": 78,
+      "emptyKmSaved": 265,
+      "truckId": "TRK-2240",
+      "cargoType": "Packaged FMCG Produce",
+      "coldChainRequired": true,
+      "status": "ASSIGNED",
+      "assignedToCustomer": "Gujarat Retail Chain",
+      "createdAt": "2026-12-16T17:57:00.284Z",
+      "assignedBy": "Warehouse Supervisor (AI XAI Dispatch)",
+      "assignedAt": "2026-12-17T10:02:30.607Z"
+    }
+  ],
+  "savingsSummary": {
+    "savingsPct": 21,
+    "fuelCostSavedInr": 181500,
+    "co2ReducedKg": 1209,
+    "fuelEfficiencyPct": 94.4,
+    "onTimeDeliveriesPct": 11.8,
+    "totalFleetCount": 128,
+    "emptyMilesEliminatedKm": 2838,
+    "loadsAssignedCount": 17,
+    "vsLastMonthPct": 18
+  },
+  "weeklyFleetPerformance": [
+    {
+      "day": "Mon",
+      "deliveries": 90,
+      "delays": 90,
+      "rawTripCount": 542,
+      "rawDelayedCount": 465
+    },
+    {
+      "day": "Tue",
+      "deliveries": 85,
+      "delays": 90,
+      "rawTripCount": 515,
+      "rawDelayedCount": 456
+    },
+    {
+      "day": "Wed",
+      "deliveries": 104,
+      "delays": 90,
+      "rawTripCount": 628,
+      "rawDelayedCount": 564
+    },
+    {
+      "day": "Thu",
+      "deliveries": 91,
+      "delays": 90,
+      "rawTripCount": 546,
+      "rawDelayedCount": 483
+    },
+    {
+      "day": "Fri",
+      "deliveries": 65,
+      "delays": 83,
+      "rawTripCount": 390,
+      "rawDelayedCount": 332
+    },
+    {
+      "day": "Sat",
+      "deliveries": 119,
+      "delays": 90,
+      "rawTripCount": 714,
+      "rawDelayedCount": 648
+    },
+    {
+      "day": "Sun",
+      "deliveries": 99,
+      "delays": 90,
+      "rawTripCount": 595,
+      "rawDelayedCount": 519
+    }
+  ],
+  "predictiveBreakdowns": [
+    {
+      "truckId": "TRK-4587",
+      "route": "Mumbai → Khopoli → Pune",
+      "engineHealthPct": 84,
+      "brakeWearRisk": "MODERATE",
+      "coldChainStatus": "4.4°C Stable",
+      "predictedFailureProbPct": 19.2,
+      "recommendation": "Inspect front brake pads after Khopoli descent"
+    },
+    {
+      "truckId": "TRK-3721",
+      "route": "Bengaluru → Hosur Corridor",
+      "engineHealthPct": 68,
+      "brakeWearRisk": "HIGH",
+      "coldChainStatus": "22.0°C Ambient",
+      "predictedFailureProbPct": 64.5,
+      "recommendation": "Schedule alternator & coolant pressure diagnostic"
+    },
+    {
+      "truckId": "TRK-2940",
+      "route": "Surat → Mumbai Express",
+      "engineHealthPct": 96,
+      "brakeWearRisk": "LOW",
+      "coldChainStatus": "4.1°C Cryo Optimal",
+      "predictedFailureProbPct": 4.8,
+      "recommendation": "Healthy — eligible for Backhaul Return Load"
+    },
+    {
+      "truckId": "TRK-2099",
+      "route": "Pune → Nashik",
+      "engineHealthPct": 93,
+      "brakeWearRisk": "LOW",
+      "coldChainStatus": "19.5°C Standard",
+      "predictedFailureProbPct": 7.4,
+      "recommendation": "Delivery Completed — idle ready for backhaul"
+    }
+  ],
+  "recentAlertsSeed": [
+    {
+      "id": "ALT-OV-1",
+      "truckId": "TRK-3721",
+      "title": "Unexpected Stop",
+      "severity": "danger",
+      "timeAgo": "2 min ago"
+    },
+    {
+      "id": "ALT-OV-2",
+      "truckId": "TRK-4587",
+      "title": "Temperature Deviation",
+      "severity": "warning",
+      "timeAgo": "5 min ago"
+    },
+    {
+      "id": "ALT-OV-3",
+      "truckId": "TRK-2099",
+      "title": "Delivery Completed",
+      "severity": "info",
+      "timeAgo": "12 min ago"
+    }
+  ],
+  "importHistory": [],
+  "datasetProvenance": "Kaggle Delhivery Indian Logistics Dataset (delhivery_data.csv)"
+}

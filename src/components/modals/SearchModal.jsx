@@ -65,7 +65,7 @@ export function SearchModal() {
           {/* Quick Switch Roles */}
           <div>
             <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-2">Switch Views</div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => { setCurrentRole('admin'); setIsSearchOpen(false); }}
                 className="p-2 text-left bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-lg text-slate-800 hover:text-blue-700 font-semibold transition-colors"
@@ -77,12 +77,6 @@ export function SearchModal() {
                 className="p-2 text-left bg-slate-50 hover:bg-emerald-50 border border-slate-200 rounded-lg text-slate-800 hover:text-emerald-700 font-semibold transition-colors"
               >
                 Customer Portal ({customerProfile?.name || 'Praveen'})
-              </button>
-              <button
-                onClick={() => { setCurrentRole('worker'); setIsSearchOpen(false); }}
-                className="p-2 text-left bg-slate-50 hover:bg-purple-50 border border-slate-200 rounded-lg text-slate-800 hover:text-purple-700 font-semibold transition-colors"
-              >
-                Worker Terminal (Rohit)
               </button>
             </div>
           </div>

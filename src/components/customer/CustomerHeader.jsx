@@ -11,8 +11,12 @@ import {
   Sparkles,
   ShieldCheck,
   CheckCircle2,
+  Volume2,
+  VolumeX,
+  BellOff,
 } from 'lucide-react';
 import { useSystemState } from '../../context/SystemStateContext';
+import { LanguageSelector } from '../common/LanguageSelector';
 
 export function CustomerHeader({ onOpenSettings }) {
   const {
@@ -25,6 +29,11 @@ export function CustomerHeader({ onOpenSettings }) {
     setIsSearchOpen,
     customerProfile,
     setIsUserSettingsOpen,
+    alarmMuted,
+    isAlarmRinging,
+    toggleAlarmMute,
+    silenceEmergencyAlarm,
+    markAllNotificationsRead,
   } = useSystemState();
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -94,6 +103,7 @@ export function CustomerHeader({ onOpenSettings }) {
 
       {/* Right: Notifications & Profile Pill */}
       <div className="flex items-center gap-3">
+        <LanguageSelector compact />
         {/* Calendar Shortcut */}
         <button
           onClick={() => alert('Today: Sunday, Apr 26, 2026 • Real-time GPS Dispatch Schedule active.')}
@@ -101,6 +111,27 @@ export function CustomerHeader({ onOpenSettings }) {
           title="Fulfillment Calendar"
         >
           <Calendar className="w-4 h-4" />
+        </button>
+
+        {/* Alarm Audio Toggle / Silence */}
+        <button
+          onClick={() => (isAlarmRinging ? silenceEmergencyAlarm() : toggleAlarmMute())}
+          className={`p-2 rounded-lg transition-colors cursor-pointer ${
+            isAlarmRinging
+              ? 'bg-rose-600 text-white animate-pulse'
+              : alarmMuted
+              ? 'text-slate-400 hover:bg-slate-100'
+              : 'text-emerald-600 hover:bg-slate-100'
+          }`}
+          title={
+            isAlarmRinging
+              ? 'Alarm ringing — Click to silence'
+              : alarmMuted
+              ? 'Alert sounds muted — Click to unmute'
+              : 'Alert sounds active — Click to mute'
+          }
+        >
+          {isAlarmRinging ? <BellOff className="w-4 h-4" /> : alarmMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
         </button>
 
         {/* Notification Bell */}
@@ -122,9 +153,12 @@ export function CustomerHeader({ onOpenSettings }) {
             <div className="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-3 animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 text-xs font-bold text-slate-800">
                 <span>Shipment Notifications ({notifications.length})</span>
-                <span className="text-[11px] text-blue-600 font-normal cursor-pointer hover:underline">
+                <button
+                  onClick={markAllNotificationsRead}
+                  className="text-[11px] text-blue-600 font-normal cursor-pointer hover:underline"
+                >
                   Mark all read
-                </span>
+                </button>
               </div>
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs">
                 {notifications.map((n) => (
@@ -212,10 +246,10 @@ export function CustomerHeader({ onOpenSettings }) {
                   }}
                   className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
                 >
-                  <Package className="w-4 h-4 text-purple-600" />
+                  <Package className="w-4 h-4 text-blue-600" />
                   <div>
-                    <div className="font-semibold text-xs">Switch to Worker Dashboard</div>
-                    <div className="text-[10px] text-slate-500">Warehouse floorplan & picking queue</div>
+                    <div className="font-semibold text-xs">3. Distributive Covering (Worker)</div>
+                    <div className="text-[10px] text-slate-500">Independent warehouse & backhaul ops</div>
                   </div>
                 </button>
               </div>

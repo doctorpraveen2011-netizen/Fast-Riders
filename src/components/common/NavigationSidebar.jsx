@@ -17,11 +17,14 @@ import {
   Box,
   Package,
   Navigation,
+  Cloud,
+  RefreshCw,
+  Upload,
 } from 'lucide-react';
 import { useSystemState } from '../../context/SystemStateContext';
 
 export function NavigationSidebar({ activeTab = 'Dashboard', onTabChange }) {
-  const { currentRole, setCurrentRole, notifications } = useSystemState();
+  const { currentRole, setCurrentRole, notifications, setIsImportModalOpen } = useSystemState();
 
   const navItems = [
     { label: 'Dashboard', icon: LayoutDashboard },
@@ -29,12 +32,13 @@ export function NavigationSidebar({ activeTab = 'Dashboard', onTabChange }) {
     { label: 'Orders', icon: ShoppingCart, dot: true },
     { label: 'Shipments', icon: Truck },
     { label: 'Tracking Map', icon: Navigation, badge: 'Live GPS', badgeColor: 'bg-emerald-100 text-emerald-700' },
-    { label: 'Worker Operations', icon: Package, badge: 'Floor Live', badgeColor: 'bg-purple-100 text-purple-700' },
+    { label: 'Backhaul Intelligence', icon: RefreshCw, badge: 'AI', badgeColor: 'bg-blue-100 text-blue-700' },
     { label: 'Inventory', icon: Boxes },
     { label: 'Warehouses', icon: Warehouse },
     { label: 'Suppliers', icon: Factory },
     { label: 'Customers', icon: Users },
     { label: 'Digital Twin', icon: Radio, badge: 'New', badgeColor: 'bg-blue-100 text-blue-700' },
+    { label: 'Cloud & AWS DevOps', icon: Cloud, badge: 'AWS', badgeColor: 'bg-sky-100 text-sky-700' },
     { label: 'Disruptions & Recovery', icon: AlertOctagon },
     { label: 'Analytics', icon: BarChart3 },
     { label: 'Reports', icon: FileText },
@@ -45,7 +49,7 @@ export function NavigationSidebar({ activeTab = 'Dashboard', onTabChange }) {
   return (
     <aside className="w-64 bg-white border-r border-slate-200 flex flex-col justify-between h-full select-none flex-shrink-0">
       {/* Brand Header */}
-      <div>
+      <div className="flex-1 overflow-y-auto">
         <div className="h-16 px-5 flex items-center gap-3 border-b border-slate-100">
           <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
             {/* 3D Isometric Cube Brand Icon */}

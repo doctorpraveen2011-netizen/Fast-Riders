@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { subscribeRealtimeEvent } from '../../services/realtimeEventBus';
 import {
   MessageSquare,
   Send,
@@ -61,7 +62,14 @@ export function CustomerCareExecutiveConsole() {
   useEffect(() => {
     fetchChat();
     const interval = setInterval(fetchChat, 2000);
-    return () => clearInterval(interval);
+    const unsubscribe = subscribeRealtimeEvent(
+      ['USER_ADMIN_CHAT_SYNC', 'LLM_SETTINGS_UPDATED'],
+      () => fetchChat()
+    );
+    return () => {
+      clearInterval(interval);
+      unsubscribe();
+    };
   }, []);
 
   // Internal auto-scroll only (NEVER scrolls parent dashboard window)
@@ -154,8 +162,40 @@ export function CustomerCareExecutiveConsole() {
           </div>
         </div>
 
-        {/* Action Controls: Mode Switcher & Dossier Toggle */}
+        {/* Action Controls: Report Exports, Mode Switcher & Dossier Toggle */}
         <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            onClick={() => window.open('/api/support/chat/report?format=pdf&orderId=%23ORD-7842', '_blank')}
+            className="px-1.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 text-[10px] font-bold cursor-pointer"
+            title="Download Customer Care Conversation PDF Report"
+          >
+            PDF
+          </button>
+          <button
+            onClick={() => window.open('/api/support/chat/report?format=csv&orderId=%23ORD-7842', '_blank')}
+            className="px-1.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 text-[10px] font-bold cursor-pointer"
+            title="Download Customer Care Conversation CSV"
+          >
+            CSV
+          </button>
+          <button
+            onClick={async () => {
+              const r = await fetch('/api/support/chat/sync-report', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ orderId: '#ORD-7842', generatedBy: 'Admin Care Desk' }),
+              });
+              if (r.ok) {
+                const d = await r.json();
+                showToast(`Archived report ${d.report?.reportId} to Reports Tab (PDF/CSV)!`, 'success');
+                fetchAllData();
+              }
+            }}
+            className="px-1.5 py-1 rounded bg-blue-500/30 hover:bg-blue-500/40 text-blue-100 border border-blue-400/30 text-[10px] font-bold cursor-pointer"
+            title="Publish Conversation Report to Admin Reports Archive"
+          >
+            Archive
+          </button>
           <button
             onClick={() => setShowDossier(!showDossier)}
             className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer border ${

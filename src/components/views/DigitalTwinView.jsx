@@ -33,16 +33,17 @@ import { useSystemState } from '../../context/SystemStateContext';
 import { SYNTHETIC_DIGITAL_TWINS } from '../../services/syntheticDigitalTwins';
 import { HolographicPlantTwin } from '../digitaltwin/HolographicPlantTwin';
 import { IsometricCorridorTwin } from '../digitaltwin/IsometricCorridorTwin';
+import { LogisticsCommandCenter } from '../digitaltwin/LogisticsCommandCenter';
 import { SupplyChainMap } from '../admin/SupplyChainMap';
 import { WarehouseFloorMap } from '../worker/WarehouseFloorMap';
 import { getComprehensiveTelemetryXAI } from '../../services/explainableAIModel';
 import { ExplainableAIInspector } from '../common/ExplainableAIInspector';
 
-export function DigitalTwinView() {
+export function DigitalTwinView({ onOpenSettingsSoc }) {
   const { showToast, disruptions, customerProfile } = useSystemState();
 
-  // Primary Active Twin Mode: 'corridor' (Default - Reference Format) | 'plant' | 'fleet' | 'split'
-  const [activeTwinView, setActiveTwinView] = useState('corridor');
+  // Primary Active Twin Mode: 'command' (3D Command Center) | 'corridor' | 'plant' | 'fleet' | 'split'
+  const [activeTwinView, setActiveTwinView] = useState('command');
 
   // Inner Fleet GIS View Mode: 'googlemap' | 'corridorTwin' | 'floorplan'
   const [fleetMapMode, setFleetMapMode] = useState('googlemap');
@@ -140,6 +141,18 @@ export function DigitalTwinView() {
           </span>
 
           <button
+            onClick={() => setActiveTwinView('command')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+              activeTwinView === 'command'
+                ? 'bg-[#123670] text-white shadow-xs'
+                : 'bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>3D Command Center (New)</span>
+          </button>
+
+          <button
             onClick={() => setActiveTwinView('corridor')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
               activeTwinView === 'corridor'
@@ -196,6 +209,13 @@ export function DigitalTwinView() {
           <span>ISO-28000 Twin Standard Compliant</span>
         </div>
       </div>
+
+      {/* ========================================================= */}
+      {/* 0.5 ENTERPRISE 3D LOGISTICS COMMAND CENTER                */}
+      {/* ========================================================= */}
+      {activeTwinView === 'command' && (
+        <LogisticsCommandCenter showToast={showToast} onOpenSettingsSoc={onOpenSettingsSoc} />
+      )}
 
       {/* ========================================================= */}
       {/* 1. ISOMETRIC CORRIDOR & SUPPLY CHAIN TWIN (REFERENCE)     */}

@@ -141,7 +141,15 @@ export function LiveTrackingModal() {
             </div>
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Origin: Mumbai Hub (0 km)</span>
-              <span>GPS: {shp.coordinates ? `${shp.coordinates.lat.toFixed(4)}, ${shp.coordinates.lng.toFixed(4)}` : '18.5204, 73.8567'}</span>
+              <span>
+                GPS:{' '}
+                {shp.coordinates?.lat != null &&
+                shp.coordinates?.lng != null &&
+                Number.isFinite(Number(shp.coordinates.lat)) &&
+                Number.isFinite(Number(shp.coordinates.lng))
+                  ? `${Number(shp.coordinates.lat).toFixed(4)}, ${Number(shp.coordinates.lng).toFixed(4)}`
+                  : '18.7885, 73.3426'}
+              </span>
               <span>Destination: Pune (148 km)</span>
             </div>
           </div>

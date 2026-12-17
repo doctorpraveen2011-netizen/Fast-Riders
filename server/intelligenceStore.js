@@ -24,6 +24,10 @@ import {
   routeQueryToAgent,
   executeAgentWorkflow,
 } from './services/agentOrchestrator.js';
+import {
+  generateConversationCsvReport,
+  generateConversationPdfReport,
+} from './services/reportExportService.js';
 
 const INTELLIGENCE_DB_FILE = path.resolve('data', 'intelligence_db.json');
 
@@ -492,7 +496,7 @@ export function saveIntelligenceDatabase() {
 /**
  * Register all REST and SSE Endpoints on the Express app
  */
-export function registerIntelligenceRoutes(app, broadcastEvent) {
+export function registerIntelligenceRoutes(app, broadcastEvent, getLiveContextSummary = null) {
   // ==========================================
   // 1. CONVERSATIONS CRUD
   // ==========================================
@@ -643,19 +647,67 @@ export function registerIntelligenceRoutes(app, broadcastEvent) {
     res.status(201).json({ conversation: newConv, messages: clonedMsgs });
   });
 
-  // GET /api/ai/conversations/:id/export (Export as JSON or Markdown)
-  app.get('/api/ai/conversations/:id/export', (req, res) => {
+  // GET /api/ai/conversations/:id/export & /report (Supports pdf, csv, json, markdown)
+  const handleConversationReportExport = (req, res) => {
     const { id } = req.params;
     const { format = 'markdown' } = req.query;
 
     const conv = DB.conversations.find((c) => c.id === id);
     if (!conv) return res.status(404).json({ error: 'Conversation not found.' });
 
-    const msgs = DB.messages.filter((m) => m.conversation_id === id);
+    const msgs = DB.messages
+      .filter((m) => m.conversation_id === id)
+      .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    const safeFile = (conv.title || conv.id).replace(/\W+/g, '_').slice(0, 48);
+    const provCfg = (DB.providers_config || []).find((p) => p.id === conv.provider_id || p.provider === conv.provider_id) || {};
+    const paramsSnapshot = {
+      provider: conv.provider_id || 'gemini',
+      model: conv.model_id || 'gemini-1.5-pro',
+      temperature: provCfg.temperature ?? 0.35,
+      topP: provCfg.top_p ?? 0.95,
+      topK: provCfg.top_k ?? 40,
+      maxTokens: provCfg.max_tokens ?? 2048,
+      presencePenalty: provCfg.presence_penalty ?? 0,
+      frequencyPenalty: provCfg.frequency_penalty ?? 0,
+      persona: conv.topic || 'Enterprise AI Copilot',
+      detailLevel: 'comprehensive',
+    };
+
+    if (format === 'csv') {
+      const csv = generateConversationCsvReport({
+        reportId: `REP-${conv.id}`,
+        conversationId: conv.id,
+        title: conv.title,
+        source: 'Distributive IQ AI Copilot',
+        userId: conv.user_id,
+        parameters: paramsSnapshot,
+        messages: msgs,
+      });
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${safeFile}_report.csv"`);
+      return res.send(csv);
+    }
+
+    if (format === 'pdf') {
+      const pdfBuf = generateConversationPdfReport({
+        reportId: `REP-${conv.id}`,
+        conversationId: conv.id,
+        title: conv.title,
+        source: 'Distributive IQ AI Copilot',
+        userId: conv.user_id,
+        customerName: conv.user_id === 'admin' ? 'Admin Controller' : conv.user_id,
+        orderId: conv.metadata?.vehicleId || conv.metadata?.corridor || 'AI-THREAD',
+        parameters: paramsSnapshot,
+        messages: msgs,
+      });
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${safeFile}_report.pdf"`);
+      return res.send(pdfBuf);
+    }
 
     if (format === 'json') {
-      res.setHeader('Content-Disposition', `attachment; filename="${conv.title.replace(/\W+/g, '_')}.json"`);
-      return res.json({ conversation: conv, messages: msgs });
+      res.setHeader('Content-Disposition', `attachment; filename="${safeFile}.json"`);
+      return res.json({ conversation: conv, messages: msgs, parameters: paramsSnapshot });
     }
 
     let md = `# ${conv.title}\n`;
@@ -678,9 +730,12 @@ export function registerIntelligenceRoutes(app, broadcastEvent) {
     });
 
     res.setHeader('Content-Type', 'text/markdown');
-    res.setHeader('Content-Disposition', `attachment; filename="${conv.title.replace(/\W+/g, '_')}.md"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${safeFile}.md"`);
     res.send(md);
-  });
+  };
+
+  app.get('/api/ai/conversations/:id/export', handleConversationReportExport);
+  app.get('/api/ai/conversations/:id/report', handleConversationReportExport);
 
   // ==========================================
   // 2. CHAT STREAMING & REASONING (SSE)
@@ -693,16 +748,35 @@ export function registerIntelligenceRoutes(app, broadcastEvent) {
       userId = 'admin',
       agentMode = null,
       customApiKey = null,
-      temperature = 0.7,
-      topP = 0.95,
-      maxTokens = 2048,
+      targetLanguage = 'en',
     } = req.body;
 
     const message = (req.body.message || req.body.content || '').trim();
-    const providerId = req.body.providerId || req.body.provider || 'local_engine';
-    const modelId = req.body.modelId || req.body.model || 'local-adaptive-v2';
+    const providerId = req.body.providerId || req.body.provider || 'gemini';
+    const modelId = req.body.modelId || req.body.model || 'gemini-1.5-pro';
     const webSearchEnabled = req.body.webSearchEnabled ?? req.body.webSearch ?? false;
     const reasoningEnabled = req.body.reasoningEnabled ?? req.body.reasoning ?? true;
+
+    // Load saved provider configuration so stored keys & expanded parameters take effect live
+    const savedProv = (DB.providers_config || []).find(
+      (p) => p.id === providerId || p.provider === providerId
+    ) || {};
+    const temperature = Number(req.body.temperature ?? savedProv.temperature ?? 0.35);
+    const topP = Number(req.body.topP ?? savedProv.top_p ?? 0.95);
+    const topK = Number(req.body.topK ?? savedProv.top_k ?? 40);
+    const maxTokens = Number(req.body.maxTokens ?? savedProv.max_tokens ?? 2048);
+    const presencePenalty = Number(req.body.presencePenalty ?? savedProv.presence_penalty ?? 0.0);
+    const frequencyPenalty = Number(req.body.frequencyPenalty ?? savedProv.frequency_penalty ?? 0.0);
+    const ragTopK = Number(req.body.ragTopK ?? savedProv.rag_top_k ?? 5);
+    const memoryTopK = Number(req.body.memoryTopK ?? savedProv.memory_top_k ?? 6);
+    const similarityThreshold = Number(req.body.similarityThreshold ?? savedProv.similarity_threshold ?? 0.75);
+    const detailLevel = req.body.detailLevel || savedProv.detail_level || 'comprehensive';
+    const persona = req.body.persona || savedProv.persona || 'principal_architect';
+    const responseFormat = req.body.responseFormat || savedProv.response_format || 'markdown';
+    const resolvedApiKey =
+      customApiKey ||
+      (savedProv.api_key && !String(savedProv.api_key).includes('••••') ? savedProv.api_key : null);
+    const baseUrl = req.body.baseUrl || savedProv.base_url || null;
 
     if (!message) {
       return res.status(400).json({ error: 'Message content is required.' });
@@ -761,13 +835,16 @@ export function registerIntelligenceRoutes(app, broadcastEvent) {
       sendSSE('user_saved', { message: userMsg });
 
       // 3. Step 1: Memory Retrieval & Context Injection
-      sendSSE('stage', { stage: 'MEMORY_RETRIEVAL', label: 'Recalling relevant persistent long-term memories...' });
-      const relevantMemories = retrieveRelevantMemories(DB.memories, userId, message, 6);
+      sendSSE('stage', { stage: 'MEMORY_RETRIEVAL', label: `Recalling top ${memoryTopK} persistent memories...` });
+      const relevantMemories = retrieveRelevantMemories(DB.memories, userId, message, memoryTopK);
       const memoryContext = formatMemoriesForContext(relevantMemories);
 
       // 4. Step 2: Knowledge Base Document Search (RAG)
-      sendSSE('stage', { stage: 'RAG_SEARCH', label: 'Querying indexed logistics SOPs & knowledge base...' });
-      const ragChunks = searchKnowledgeChunks(DB.chunks, message, { maxResults: 4, minScore: 0.8 });
+      sendSSE('stage', { stage: 'RAG_SEARCH', label: `Querying top ${ragTopK} indexed logistics SOP chunks...` });
+      const ragChunks = searchKnowledgeChunks(DB.chunks, message, {
+        maxResults: ragTopK,
+        minScore: similarityThreshold,
+      });
       const { contextBlock: ragContext, citations: ragCitations } = formatRAGContext(ragChunks);
 
       // 5. Step 3: Web Research (if requested or toggled)
@@ -795,10 +872,33 @@ export function registerIntelligenceRoutes(app, broadcastEvent) {
         DB.agent_executions.push(agentResult);
       }
 
-      // 7. Compose Master Augmented System Prompt
+      // 7. Compose Master Augmented System Prompt + Real-Time Operational Snapshot for Higher Grounding Accuracy
       let compositeSystemPrompt = `You are Distributive IQ, an enterprise conversational intelligence platform for supply chain, telematics, and operations.\n`;
-      compositeSystemPrompt += `Provide natural, conversational, deeply accurate responses comparable to ChatGPT.\n`;
-      compositeSystemPrompt += `Never fabricate source references. Cite provided documents using their exact document and page tags.\n\n`;
+      compositeSystemPrompt += `Provide natural, conversational, deeply accurate responses backed by live operational data.\n`;
+      compositeSystemPrompt += `Never fabricate source references, stock counts, or GPS coordinates. Cite provided documents using their exact document and page tags.\n`;
+      if (targetLanguage && targetLanguage !== 'en') {
+        compositeSystemPrompt += `IMPORTANT: Reply fluently in language code "${targetLanguage}" while preserving exact IDs like TRK-4587, #ORD-7842, SKU codes, and numerical metrics.\n`;
+      }
+      compositeSystemPrompt += '\n';
+
+      let liveOperationalData = null;
+      if (typeof getLiveContextSummary === 'function') {
+        try {
+          liveOperationalData = getLiveContextSummary();
+          if (liveOperationalData) {
+            compositeSystemPrompt += `### LIVE AUTHORITATIVE SYSTEM TELEMETRY SNAPSHOT\n`;
+            compositeSystemPrompt += `Active Truck ${liveOperationalData.activeTruck?.id}: Driver ${liveOperationalData.activeTruck?.driver}, Status "${liveOperationalData.activeTruck?.status}", Location "${liveOperationalData.activeTruck?.currentWaypoint || liveOperationalData.activeTruck?.currentLocation}", Speed ${liveOperationalData.activeTruck?.speedKmH} km/h, Progress ${liveOperationalData.activeTruck?.routeProgress}%.\n`;
+            compositeSystemPrompt += `Orders Total: ${liveOperationalData.orders?.length ?? liveOperationalData.metrics?.totalOrders?.value}, Shipments: ${liveOperationalData.totalShipments}, Open Worker Tasks: ${liveOperationalData.openWorkerTasks}, Open Disruptions: ${liveOperationalData.openDisruptions?.length}.\n`;
+            if (Array.isArray(liveOperationalData.orders) && liveOperationalData.orders.length > 0) {
+              compositeSystemPrompt += `Recent Live Orders: ${liveOperationalData.orders
+                .slice(0, 8)
+                .map((o) => `${o.id} (${o.customer}, ${o.product}, Status: ${o.status}, Priority: ${o.priority}, ETA: ${o.eta})`)
+                .join(' | ')}\n`;
+            }
+            compositeSystemPrompt += `\n`;
+          }
+        } catch {}
+      }
 
       if (memoryContext) compositeSystemPrompt += memoryContext + '\n\n';
       if (ragContext) compositeSystemPrompt += ragContext + '\n\n';
@@ -814,10 +914,26 @@ export function registerIntelligenceRoutes(app, broadcastEvent) {
       const llmResult = await generateLlmResponse({
         prompt: message,
         conversationHistory: history,
-        systemPrompt: compositeSystemPrompt,
+        systemPrompt: `${compositeSystemPrompt}\nPersona: ${persona} | Detail Level: ${detailLevel} | Format: ${responseFormat}`,
         providerId,
         modelId,
-        parameters: { temperature, topP, maxTokens, customApiKey },
+        parameters: {
+          temperature,
+          topP,
+          topK,
+          maxTokens,
+          presencePenalty,
+          frequencyPenalty,
+          persona,
+          detailLevel,
+          responseFormat,
+          customApiKey: resolvedApiKey,
+          baseUrl,
+          liveData: liveOperationalData,
+          ragChunks,
+          relevantMemories,
+          webContext,
+        },
         onStreamChunk: (chunk) => {
           const deltaText = chunk.delta || chunk.text || '';
           sendSSE('delta', { text: deltaText, ...chunk });
@@ -888,11 +1004,25 @@ export function registerIntelligenceRoutes(app, broadcastEvent) {
 
       saveIntelligenceDatabase();
 
+      if (broadcastEvent) {
+        broadcastEvent('USER_ADMIN_CHAT_SYNC', {
+          channel: 'ai_copilot',
+          conversationId: targetConv.id,
+          userId,
+          title: targetConv.title,
+          messageCount: targetConv.message_count,
+          modelUsed: llmResult.modelUsed,
+          isLiveApi: Boolean(llmResult.isLiveApi),
+          timestamp: new Date().toISOString(),
+        });
+      }
+
       sendSSE('done', {
         assistantMessage: assistantMsg,
         conversationTitle: targetConv.title,
         conversation: targetConv,
         citations: allCitations,
+        isLiveApi: Boolean(llmResult.isLiveApi),
       });
 
       res.end();
@@ -1162,25 +1292,31 @@ export function registerIntelligenceRoutes(app, broadcastEvent) {
     }
 
     const idx = DB.providers_config.findIndex((p) => p.id === provider || p.provider === provider);
+    // Also persist API key to process.env & strip masked placeholders
+    const cleanConfig = { ...(config || {}) };
+    if (cleanConfig.api_key && String(cleanConfig.api_key).includes('••••')) {
+      delete cleanConfig.api_key;
+    }
+    const rawKey = cleanConfig.apiKey || cleanConfig.api_key;
+    if (rawKey && String(rawKey).trim() && !String(rawKey).includes('••••')) {
+      const envKey = `${provider.toUpperCase()}_API_KEY`;
+      process.env[envKey] = String(rawKey).trim();
+      cleanConfig.api_key = String(rawKey).trim();
+    }
+
     if (idx >= 0) {
       DB.providers_config[idx] = {
         ...DB.providers_config[idx],
-        ...config,
+        ...cleanConfig,
         updated_at: new Date().toISOString(),
       };
     } else {
       DB.providers_config.push({
         id: provider,
         provider,
-        ...config,
+        ...cleanConfig,
         updated_at: new Date().toISOString(),
       });
-    }
-
-    // Also persist API key to process.env if provided
-    if (config?.apiKey && config.apiKey.trim()) {
-      const envKey = `${provider.toUpperCase()}_API_KEY`;
-      process.env[envKey] = config.apiKey.trim();
     }
 
     saveIntelligenceDatabase();
@@ -1192,35 +1328,53 @@ export function registerIntelligenceRoutes(app, broadcastEvent) {
 
   // POST /api/ai/providers/:id/health (Test connection for specific provider)
   app.post('/api/ai/providers/:id/health', async (req, res) => {
-    const providerId = req.params.id || req.body.providerId;
-    const apiKey = req.body.apiKey;
+    const providerId = req.params.id || req.body?.providerId;
+    const saved = (DB.providers_config || []).find((p) => p.id === providerId || p.provider === providerId);
+    const reqKey = req.body?.apiKey && !String(req.body.apiKey).includes('••••') ? req.body.apiKey : null;
+    const storedKey = saved?.api_key && !String(saved.api_key).includes('••••') ? saved.api_key : null;
     const startTime = Date.now();
 
     try {
       if (providerId === 'gemini') {
-        const key = apiKey || process.env.GEMINI_API_KEY;
+        const key = reqKey || storedKey || process.env.GEMINI_API_KEY;
         if (!key) return res.json({ status: 'notice', latencyMs: 0, message: 'No Gemini API key configured. Built-in Adaptive Engine is active.' });
         const pingRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key.trim()}`);
         const latency = Date.now() - startTime;
-        if (pingRes.ok) return res.json({ status: 'ok', latencyMs: latency, message: 'Google Gemini 1.5/2.0 API connection verified.' });
+        if (pingRes.ok) return res.json({ status: 'ok', latencyMs: latency, message: 'Live Google Gemini 1.5/2.0 API connection verified.' });
         return res.json({ status: 'error', latencyMs: latency, message: `Gemini HTTP status ${pingRes.status}` });
       }
 
       if (providerId === 'openai') {
-        const key = apiKey || process.env.OPENAI_API_KEY;
+        const key = reqKey || storedKey || process.env.OPENAI_API_KEY;
         if (!key) return res.json({ status: 'notice', latencyMs: 0, message: 'No OpenAI API key configured. Built-in Adaptive Engine is active.' });
         const pingRes = await fetch('https://api.openai.com/v1/models', {
           headers: { Authorization: `Bearer ${key.trim()}` },
         });
         const latency = Date.now() - startTime;
-        if (pingRes.ok) return res.json({ status: 'ok', latencyMs: latency, message: 'OpenAI GPT-4o / o1 API connection verified.' });
+        if (pingRes.ok) return res.json({ status: 'ok', latencyMs: latency, message: 'Live OpenAI GPT-4o / o1 API connection verified.' });
         return res.json({ status: 'error', latencyMs: latency, message: `OpenAI HTTP status ${pingRes.status}` });
       }
 
       if (providerId === 'anthropic') {
-        const key = apiKey || process.env.ANTHROPIC_API_KEY;
+        const key = reqKey || storedKey || process.env.ANTHROPIC_API_KEY;
         if (!key) return res.json({ status: 'notice', latencyMs: 0, message: 'No Anthropic API key configured. Built-in Adaptive Engine is active.' });
-        return res.json({ status: 'ok', latencyMs: 38, message: 'Anthropic Claude 3.5 Sonnet configured and ready.' });
+        const pingRes = await fetch('https://api.anthropic.com/v1/models', {
+          headers: { 'x-api-key': key.trim(), 'anthropic-version': '2023-06-01' },
+        });
+        const latency = Date.now() - startTime;
+        if (pingRes.ok) return res.json({ status: 'ok', latencyMs: latency, message: 'Live Anthropic Claude API connection verified.' });
+        return res.json({ status: 'error', latencyMs: latency, message: `Anthropic HTTP status ${pingRes.status}` });
+      }
+
+      if (providerId === 'deepseek') {
+        const key = reqKey || storedKey || process.env.DEEPSEEK_API_KEY;
+        if (!key) return res.json({ status: 'notice', latencyMs: 0, message: 'No DeepSeek API key configured. Built-in Adaptive Engine is active.' });
+        const pingRes = await fetch('https://api.deepseek.com/v1/models', {
+          headers: { Authorization: `Bearer ${key.trim()}` },
+        });
+        const latency = Date.now() - startTime;
+        if (pingRes.ok) return res.json({ status: 'ok', latencyMs: latency, message: 'Live DeepSeek V3 / R1 API connection verified.' });
+        return res.json({ status: 'error', latencyMs: latency, message: `DeepSeek HTTP status ${pingRes.status}` });
       }
 
       // Default built-in engine

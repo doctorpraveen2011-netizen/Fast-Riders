@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { subscribeRealtimeEvent } from '../../services/realtimeEventBus';
 import {
   Layers,
   ZoomIn,
@@ -28,6 +29,7 @@ import {
 } from 'lucide-react';
 import { useSystemState } from '../../context/SystemStateContext';
 import { SYNTHETIC_DIGITAL_TWINS } from '../../services/syntheticDigitalTwins';
+import { fetchServerMapsConfig } from '../../services/googleMapsService';
 import {
   getComprehensiveTelemetryXAI,
   calculateHaversineDistance,
@@ -87,6 +89,51 @@ export function SupplyChainMap() {
   // Map view layers: 'roadmap' | 'satellite' | 'hybrid' | 'terrain'
   const [mapLayerType, setMapLayerType] = useState('terrain');
   const [activeTab, setActiveTab] = useState('live');
+  const [mapsApiStatus, setMapsApiStatus] = useState(null);
+  const [liveRouteInfo, setLiveRouteInfo] = useState(null);
+
+  useEffect(() => {
+    fetchServerMapsConfig().then(setMapsApiStatus);
+  }, []);
+
+  // Sync Truck Position from Real-Time Backend API / SSE Telemetry
+  useEffect(() => {
+    const lat = Number(shipmentDetails?.coordinates?.lat);
+    const lng = Number(shipmentDetails?.coordinates?.lng);
+    if (Number.isFinite(lat) && Number.isFinite(lng) && !isMovingSim) {
+      setTruckPos({ lat, lng });
+    }
+  }, [shipmentDetails?.coordinates?.lat, shipmentDetails?.coordinates?.lng, isMovingSim]);
+
+  // Real-time SSE listener for GPS_LIVE_UPDATE and server Google Routes ETA check
+  useEffect(() => {
+    return subscribeRealtimeEvent('GPS_LIVE_UPDATE', (parsed) => {
+      const s = parsed?.data?.shipment;
+      if (
+        s?.coordinates &&
+        Number.isFinite(Number(s.coordinates.lat)) &&
+        Number.isFinite(Number(s.coordinates.lng))
+      ) {
+        setTruckPos({ lat: Number(s.coordinates.lat), lng: Number(s.coordinates.lng) });
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (mapViewMode !== 'network') return;
+    fetch('/api/maps/routes/compute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        origin: truckPos,
+        destination: { lat: 18.5679, lng: 73.9143 },
+        speedKmH: shipmentDetails?.speedKmH || 54,
+      }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setLiveRouteInfo(d))
+      .catch(() => {});
+  }, [mapViewMode, truckPos.lat, truckPos.lng, shipmentDetails?.speedKmH]);
 
   // Google Maps Tile URLs (mt1.google.com)
   const GOOGLE_TILE_URLS = {
@@ -133,50 +180,75 @@ export function SupplyChainMap() {
     ambientTempC: 32.5,
   });
 
-  // Initialize Leaflet Map with Google Maps Tiles
+  // Initialize Leaflet Map with Google Maps Tiles whenever National Network Overview is active
   useEffect(() => {
-    if (!mapContainerRef.current) return;
+    if (mapViewMode !== 'network' || !mapContainerRef.current) return;
 
-    if (!mapInstanceRef.current) {
-      if (mapContainerRef.current._leaflet_id) {
-        try {
-          delete mapContainerRef.current._leaflet_id;
-        } catch {}
-      }
+    if (mapInstanceRef.current) {
       try {
-        const map = L.map(mapContainerRef.current, {
-          center: [19.0, 75.5],
-          zoom: 6,
-          zoomControl: false,
-          attributionControl: false,
-        });
+        mapInstanceRef.current.remove();
+      } catch {}
+      mapInstanceRef.current = null;
+    }
 
-        const tileUrl = GOOGLE_TILE_URLS[mapLayerType] || GOOGLE_TILE_URLS.roadmap;
-        const tileLayer = L.tileLayer(tileUrl, {
-          maxZoom: 20,
-          subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-        }).addTo(map);
+    if (mapContainerRef.current._leaflet_id) {
+      try {
+        delete mapContainerRef.current._leaflet_id;
+      } catch {}
+    }
 
-        tileLayerRef.current = tileLayer;
-        markersLayerRef.current = L.layerGroup().addTo(map);
-        routeLayerRef.current = L.layerGroup().addTo(map);
-        lidarRingsLayerRef.current = L.layerGroup().addTo(map);
+    let resizeObserver;
+    try {
+      const map = L.map(mapContainerRef.current, {
+        center: [19.0, 75.5],
+        zoom: 6,
+        zoomControl: false,
+        attributionControl: false,
+      });
 
-        mapInstanceRef.current = map;
-      } catch (err) {
-        console.warn('Leaflet map init handled safely:', err);
-      }
+      const tileUrl = GOOGLE_TILE_URLS[mapLayerType] || GOOGLE_TILE_URLS.roadmap;
+      const tileLayer = L.tileLayer(tileUrl, {
+        maxZoom: 20,
+        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      }).addTo(map);
+
+      tileLayerRef.current = tileLayer;
+      markersLayerRef.current = L.layerGroup().addTo(map);
+      routeLayerRef.current = L.layerGroup().addTo(map);
+      lidarRingsLayerRef.current = L.layerGroup().addTo(map);
+
+      mapInstanceRef.current = map;
+
+      setTimeout(() => {
+        try {
+          map.invalidateSize();
+        } catch {}
+      }, 100);
+
+      resizeObserver = new ResizeObserver(() => {
+        try {
+          map.invalidateSize();
+        } catch {}
+      });
+      resizeObserver.observe(mapContainerRef.current);
+    } catch (err) {
+      console.warn('Leaflet map init handled safely:', err);
     }
 
     return () => {
+      if (resizeObserver) resizeObserver.disconnect();
       if (mapInstanceRef.current) {
         try {
           mapInstanceRef.current.remove();
         } catch {}
         mapInstanceRef.current = null;
+        tileLayerRef.current = null;
+        markersLayerRef.current = null;
+        routeLayerRef.current = null;
+        lidarRingsLayerRef.current = null;
       }
     };
-  }, []);
+  }, [mapViewMode]);
 
   // Update Google Maps Layer when layer type changes
   useEffect(() => {
@@ -212,6 +284,20 @@ export function SupplyChainMap() {
           if (isTruckLocked && mapInstanceRef.current) {
             mapInstanceRef.current.panTo([nextWp.lat, nextWp.lng], { animate: true, duration: 0.8 });
           }
+
+          // Push real-time GPS update to backend API so all dashboards + SSE stay synced
+          fetch('/api/shipments/TRK-4587/gps-update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              lat: nextWp.lat,
+              lng: nextWp.lng,
+              speed: nextWp.speed,
+              currentWaypoint: nextWp.name,
+              source: 'REALTIME_MAP_API_STREAM',
+              accuracy: 4.1,
+            }),
+          }).catch(() => {});
 
           return nextIndex;
         });
@@ -471,10 +557,10 @@ export function SupplyChainMap() {
         <div style="font-size:11px;color:#475569;margin-top:4px;">Driver: <b>${shipmentDetails?.driver || 'Rajesh Kumar'}</b></div>
         <div style="font-size:11px;color:#475569;">Vehicle: <b>${shipmentDetails?.vehicle || 'Volvo FH16 540'}</b></div>
         <div style="font-size:11px;color:#0284C7;font-weight:bold;margin-top:3px;">Waypoint: ${activeWp.name}</div>
-        <div style="font-size:10px;color:#64748B;margin-top:2px;">GPS: ${truckPos.lat.toFixed(4)}° N, ${truckPos.lng.toFixed(4)}° E</div>
+        <div style="font-size:10px;color:#64748B;margin-top:2px;">GPS: ${Number(truckPos?.lat ?? 18.7885).toFixed(4)}° N, ${Number(truckPos?.lng ?? 73.3426).toFixed(4)}° E</div>
       </div>
     `);
-  }, [mapNodes, shipmentDetails, isHoloMode, isTruckLocked, truckPos, currentSpeed, currentTemp, isTruckStopped]);
+  }, [mapViewMode, mapNodes, shipmentDetails, isHoloMode, isTruckLocked, truckPos, currentSpeed, currentTemp, isTruckStopped]);
 
   // Handler: Lock & Detect Truck Accurately
   const handleDetectTruck = useCallback(() => {
@@ -500,38 +586,44 @@ export function SupplyChainMap() {
   return (
     <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs flex flex-col h-full relative">
       {/* Map Header with Google Map Layers & Status */}
-      <div className="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-white shrink-0 z-10">
-        <div className="flex items-center gap-2">
+      <div className="px-3 py-1.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-white shrink-0 z-10">
+        <div className="flex flex-wrap items-center gap-1.5">
           {/* View Mode Switcher */}
-          <div className="flex items-center bg-slate-100 p-0.5 rounded-lg text-xs font-semibold">
+          <div className="flex items-center bg-slate-100 p-0.5 rounded-lg text-xs font-semibold shrink-0">
             <button
               onClick={() => setMapViewMode('action_tracker')}
-              className={`px-2.5 py-1 rounded-md transition-all flex items-center gap-1.5 cursor-pointer text-xs ${
+              className={`px-2 py-1 rounded-md transition-all flex items-center gap-1 cursor-pointer text-[11px] whitespace-nowrap ${
                 mapViewMode === 'action_tracker'
                   ? 'bg-blue-600 text-white shadow-2xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <BrainCircuit className="w-3.5 h-3.5" />
-              <span>Action & Anomaly Detection (Google Maps)</span>
+              <BrainCircuit className="w-3.5 h-3.5 shrink-0" />
+              <span>Action & Anomaly (Google Maps)</span>
             </button>
             <button
               onClick={() => setMapViewMode('network')}
-              className={`px-2.5 py-1 rounded-md transition-all flex items-center gap-1.5 cursor-pointer text-xs ${
+              className={`px-2 py-1 rounded-md transition-all flex items-center gap-1 cursor-pointer text-[11px] whitespace-nowrap ${
                 mapViewMode === 'network'
                   ? 'bg-blue-600 text-white shadow-2xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Layers className="w-3.5 h-3.5" />
+              <Layers className="w-3.5 h-3.5 shrink-0" />
               <span>National Network Overview</span>
             </button>
           </div>
 
           {isBackendConnected && (
-            <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+            <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 whitespace-nowrap shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Live Backend
+              {mapsApiStatus?.browserKeyAvailable ? 'Google Maps API Live' : 'Google Maps + Live API'}
+            </span>
+          )}
+
+          {mapViewMode === 'network' && liveRouteInfo && (
+            <span className="hidden xl:inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200 whitespace-nowrap shrink-0">
+              ETA: {liveRouteInfo.etaFormatted} • {liveRouteInfo.distanceKm} km
             </span>
           )}
 
@@ -629,7 +721,7 @@ export function SupplyChainMap() {
           }}
         />
       ) : (
-        <div className="relative flex-1 min-h-[260px] w-full bg-slate-950 overflow-hidden">
+        <div className="relative flex-1 min-h-[260px] w-full bg-slate-100 overflow-hidden">
           {/* Leaflet Google Maps Element */}
           <div ref={mapContainerRef} className="w-full h-full absolute inset-0 z-0" />
 
@@ -734,9 +826,9 @@ export function SupplyChainMap() {
 
             {/* Real-Time Telemetry Coordinate Banner */}
             <div className="absolute top-3 left-1/2 -translate-x-1/2 bg-slate-900/85 backdrop-blur-md border border-cyan-500/40 rounded-full px-4 py-1 text-cyan-300 font-mono text-[11px] shadow-lg flex items-center gap-3">
-              <span>LAT: {truckPos.lat.toFixed(4)}° N</span>
+              <span>LAT: {Number(truckPos?.lat ?? 18.7885).toFixed(4)}° N</span>
               <span className="text-cyan-700">|</span>
-              <span>LNG: {truckPos.lng.toFixed(4)}° E</span>
+              <span>LNG: {Number(truckPos?.lng ?? 73.3426).toFixed(4)}° E</span>
               <span className="text-cyan-700">|</span>
               <span className="text-emerald-400">ACCURACY: 99.8%</span>
             </div>

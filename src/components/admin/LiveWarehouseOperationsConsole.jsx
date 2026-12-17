@@ -94,17 +94,9 @@ export function LiveWarehouseOperationsConsole() {
             onClick={fetchAllData}
             disabled={isFetching}
             className="p-2 rounded-xl text-slate-500 hover:text-purple-600 hover:bg-purple-50 transition-colors cursor-pointer border border-slate-200"
-            title="Refresh Worker Data"
+            title="Refresh Warehouse Data"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin text-purple-600' : ''}`} />
-          </button>
-
-          <button
-            onClick={() => setCurrentRole('worker')}
-            className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
-          >
-            <span>Open Worker Dashboard</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -381,14 +373,6 @@ export function LiveWarehouseOperationsConsole() {
                     </div>
                   </div>
                 </div>
-
-                <button
-                  onClick={() => setCurrentRole('worker')}
-                  className="w-full mt-2 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl text-xs font-bold transition-colors cursor-pointer border border-purple-200 flex items-center justify-center gap-1"
-                >
-                  <span>View Worker View</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
               </div>
             ))}
           </div>

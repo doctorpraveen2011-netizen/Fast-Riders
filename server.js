@@ -3,10 +3,26 @@ import cors from 'cors';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { execFile } from 'child_process';
 import { fileURLToPath } from 'url';
 import { SYNTHETIC_REPORTS } from './src/services/syntheticReports.js';
 import { loadTrajectoryDatabase, registerTrajectoryRoutes } from './server/trajectoryStore.js';
 import { loadIntelligenceDatabase, registerIntelligenceRoutes } from './server/intelligenceStore.js';
+import { loadSocCloudDatabase, registerSocCloudRoutes } from './server/socCloudStore.js';
+import { loadBackhaulDatabase, registerBackhaulRealtimeRoutes } from './server/backhaulRealtimeStore.js';
+import { loadWorkerCoveringDatabase, registerWorkerCoveringRoutes } from './server/workerCoveringStore.js';
+import { loadCustomerVerifyDatabase, registerCustomerVerifyRoutes } from './server/customerVerifyStore.js';
+import { registerTranslationRoutes } from './server/translationService.js';
+import { generateLlmResponse } from './server/services/multiLlmGateway.js';
+import {
+  generateConversationCsvReport,
+  generateConversationPdfReport,
+  computeConversationDigest,
+} from './server/services/reportExportService.js';
+import {
+  CORRIDOR_HOSPITALS,
+  findNearestHospitals,
+} from './src/services/hospitalEmergencyService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1572,7 +1588,33 @@ function loadDatabase() {
       if (Array.isArray(data.WORKERS) && data.WORKERS.length > 0) WORKERS = data.WORKERS;
       if (Array.isArray(data.WORKER_ISSUES)) WORKER_ISSUES = data.WORKER_ISSUES;
       if (Array.isArray(data.ORDERS) && data.ORDERS.length > 0) ORDERS = data.ORDERS;
-      if (Array.isArray(data.SHIPMENTS) && data.SHIPMENTS.length > 0) SHIPMENTS = data.SHIPMENTS;
+      if (Array.isArray(data.SHIPMENTS) && data.SHIPMENTS.length > 0) {
+        SHIPMENTS = data.SHIPMENTS.map((s) => {
+          const fallbackPt =
+            Array.isArray(s.routeCoords) && s.routeCoords.length > 0
+              ? s.routeCoords[Math.min(2, s.routeCoords.length - 1)]
+              : [18.7885, 73.3426];
+          const validLat = Number.isFinite(Number(s.coordinates?.lat)) && s.coordinates?.lat != null
+            ? Number(s.coordinates.lat)
+            : fallbackPt[0];
+          const validLng = Number.isFinite(Number(s.coordinates?.lng)) && s.coordinates?.lng != null
+            ? Number(s.coordinates.lng)
+            : fallbackPt[1];
+          const destPt =
+            Array.isArray(s.routeCoords) && s.routeCoords.length > 0
+              ? s.routeCoords[s.routeCoords.length - 1]
+              : [18.5204, 73.8567];
+          const normalizedDest =
+            typeof s.destination === 'string'
+              ? { name: s.destination, city: 'Pune', lat: destPt[0], lng: destPt[1] }
+              : s.destination;
+          return {
+            ...s,
+            coordinates: { lat: validLat, lng: validLng },
+            destination: normalizedDest,
+          };
+        });
+      }
       if (Array.isArray(data.ACTIVITY_STREAM) && data.ACTIVITY_STREAM.length > 0) ACTIVITY_STREAM = data.ACTIVITY_STREAM;
       console.log('📦 Loaded persisted warehouse database from', DB_FILE);
     } else {
@@ -1707,13 +1749,40 @@ const AUTH_USERS = [
     password: 'password123',
     name: 'Rohit Kumar',
     role: 'worker',
-    dashboardType: 'Worker Dashboard (Warehouse Operations)',
-    email: 'rohit@warehouse.io',
+    warehouseRole: 'warehouse_worker',
+    dashboardType: 'Distributive Covering — Worker Dashboard',
+    email: 'rohit@distributive.io',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    badge: 'Pune Hub Dock 1',
+    badge: 'Warehouse Worker • Dock 1',
     workerId: 'WRK-102',
     station: 'Dock 1 & Aisle A1',
     permissions: ['PICK_ITEMS', 'PACK_ITEMS', 'SCAN_BARCODE', 'STAGE_DOCK'],
+  },
+  {
+    userId: 'supervisor',
+    password: 'password123',
+    name: 'Priya Nair',
+    role: 'worker',
+    warehouseRole: 'warehouse_supervisor',
+    dashboardType: 'Distributive Covering — Warehouse Supervisor',
+    email: 'supervisor@distributive.io',
+    badge: 'Warehouse Supervisor',
+    workerId: 'WRK-SUP-01',
+    station: 'Pune Hub Command Desk',
+    permissions: ['ASSIGN_TASKS', 'APPROVE_INVENTORY_ADJUSTMENT', 'APPROVE_DISPATCH', 'RESOLVE_INCIDENT'],
+  },
+  {
+    userId: 'manager',
+    password: 'password123',
+    name: 'Vikram Deshmukh',
+    role: 'worker',
+    warehouseRole: 'warehouse_manager',
+    dashboardType: 'Distributive Covering — Warehouse Manager',
+    email: 'manager@distributive.io',
+    badge: 'Warehouse Manager',
+    workerId: 'WRK-MGR-01',
+    station: 'Regional Distribution Hub',
+    permissions: ['ALL_WAREHOUSE_ACCESS'],
   },
 ];
 
@@ -2096,6 +2165,17 @@ app.post('/api/shipments/:id/emergency-halt', (req, res) => {
   };
   ACTIVITY_STREAM.unshift(haltLog);
 
+  NOTIFICATIONS.unshift({
+    id: `NOTIF-${Date.now()}`,
+    title: `EMERGENCY HALT: Truck #${shp.id} Stopped`,
+    message: `${reason} at ${location}. Speed dropped to 0 km/h. Immediate relief driver required.`,
+    time: 'Just now',
+    unread: true,
+    type: 'danger',
+    channel: 'Telematics Alarm',
+    recipient: 'Dispatch & SOC',
+  });
+
   saveDatabase();
   broadcastEvent('TRUCK_HALTED', { shipment: shp, activity: haltLog });
 
@@ -2142,8 +2222,10 @@ app.post('/api/shipments/:id/gps-update', (req, res) => {
     source = 'API_WEBHOOK',
   } = req.body;
 
-  if (lat !== undefined && lng !== undefined) {
-    shp.coordinates = { lat: parseFloat(lat), lng: parseFloat(lng) };
+  const parsedLat = parseFloat(lat);
+  const parsedLng = parseFloat(lng);
+  if (Number.isFinite(parsedLat) && Number.isFinite(parsedLng)) {
+    shp.coordinates = { lat: parsedLat, lng: parsedLng };
   }
   if (speed !== undefined || speedKmH !== undefined) {
     shp.speedKmH = parseFloat(speed || speedKmH);
@@ -2168,6 +2250,9 @@ app.post('/api/shipments/:id/gps-update', (req, res) => {
   });
   const telemetryHash = crypto.createHash('sha256').update(canonicalPayload).digest('hex');
 
+  saveDatabase();
+  broadcastEvent('GPS_LIVE_UPDATE', { shipment: shp, source, timestamp: new Date().toISOString() });
+
   res.json({
     success: true,
     message: `Live GPS fix accepted for ${shp.id} (${shp.trackingNumber})`,
@@ -2186,12 +2271,32 @@ app.post('/api/shipments/:id/telemetry-tick', (req, res) => {
   }
 
   shp.routeProgress = Math.min(100, (shp.routeProgress || 0) + 7);
-  if (shp.destination && shp.coordinates) {
-    const step = 0.12;
-    shp.coordinates.lat += (shp.destination.lat - shp.coordinates.lat) * step;
-    shp.coordinates.lng += (shp.destination.lng - shp.coordinates.lng) * step;
-  }
+  const lastRoutePt =
+    Array.isArray(shp.routeCoords) && shp.routeCoords.length > 0
+      ? shp.routeCoords[shp.routeCoords.length - 1]
+      : [18.5204, 73.8567];
+  const destLat = Number.isFinite(Number(shp.destination?.lat))
+    ? Number(shp.destination.lat)
+    : lastRoutePt[0];
+  const destLng = Number.isFinite(Number(shp.destination?.lng))
+    ? Number(shp.destination.lng)
+    : lastRoutePt[1];
+
+  const curLat = Number.isFinite(Number(shp.coordinates?.lat)) && shp.coordinates?.lat != null
+    ? Number(shp.coordinates.lat)
+    : 18.7885;
+  const curLng = Number.isFinite(Number(shp.coordinates?.lng)) && shp.coordinates?.lng != null
+    ? Number(shp.coordinates.lng)
+    : 73.3426;
+
+  const step = 0.12;
+  shp.coordinates = {
+    lat: curLat + (destLat - curLat) * step,
+    lng: curLng + (destLng - curLng) * step,
+  };
   shp.lastUpdate = 'Just now (GPS Live Ticker)';
+
+  broadcastEvent('GPS_LIVE_UPDATE', { shipment: shp, source: 'TELEMETRY_TICK', timestamp: new Date().toISOString() });
 
   if (shp.routeProgress >= 100) {
     shp.status = 'Delivered';
@@ -2214,8 +2319,8 @@ app.get('/api/map-nodes', (req, res) => {
       driver: s.driver,
       carrier: s.carrier,
       currentLocation: s.currentLocation,
-      lat: s.coordinates.lat,
-      lng: s.coordinates.lng,
+      lat: Number.isFinite(Number(s.coordinates?.lat)) && s.coordinates?.lat != null ? Number(s.coordinates.lat) : 18.7885,
+      lng: Number.isFinite(Number(s.coordinates?.lng)) && s.coordinates?.lng != null ? Number(s.coordinates.lng) : 73.3426,
       etaText: s.eta,
       isDelayed: s.status.toLowerCase().includes('delayed'),
       progress: s.routeProgress,
@@ -2748,7 +2853,12 @@ app.post('/api/customers/profile', (req, res) => {
   SHIPMENTS.forEach((shp) => {
     if (shp.associatedOrder === '#ORD-7842' || (shp.destinationCustomer && (shp.destinationCustomer.includes('Priya') || shp.destinationCustomer.includes('praveen')))) {
       if (name) shp.destinationCustomer = name;
-      if (deliveryAddress) shp.destination = deliveryAddress;
+      if (deliveryAddress) {
+        shp.destinationAddress = deliveryAddress;
+        if (shp.destination && typeof shp.destination === 'object') {
+          shp.destination = { ...shp.destination, name: deliveryAddress };
+        }
+      }
     }
   });
 
@@ -2899,13 +3009,22 @@ let SUPPORT_CHAT_STORE = [
   },
 ];
 
-// Modifiable LLM Model & Generation Settings
+// Modifiable LLM Model & Expanded Generation Parameters
 let LLM_SETTINGS = {
-  model: 'gpt-4o-mini / gemini-1.5-flash (Adaptive Neural)',
+  provider: 'gemini', // 'gemini' | 'openai' | 'anthropic' | 'deepseek' | 'ollama' | 'local_engine'
+  model: 'gemini-1.5-flash',
   temperature: 0.35,
   topP: 0.95,
+  topK: 40,
+  maxTokens: 2048,
+  presencePenalty: 0.0,
+  frequencyPenalty: 0.0,
+  ragTopK: 5,
+  memoryTopK: 6,
+  similarityThreshold: 0.75,
   persona: 'concierge', // 'concierge' | 'technical' | 'friendly' | 'concise'
   detailLevel: 'medium', // 'short' | 'medium' | 'detailed'
+  responseFormat: 'markdown', // 'markdown' | 'structured_report' | 'executive_brief'
   groundTruthEnforced: true,
   preferredLanguage: 'auto',
   customApiKey: process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY || '',
@@ -3262,17 +3381,47 @@ app.get('/api/support/settings', (req, res) => {
 app.post('/api/support/settings', (req, res) => {
   const newSettings = req.body || {};
 
+  if (typeof newSettings.provider === 'string' && newSettings.provider.trim()) {
+    LLM_SETTINGS.provider = newSettings.provider.trim();
+  }
+  if (typeof newSettings.model === 'string' && newSettings.model.trim()) {
+    LLM_SETTINGS.model = newSettings.model.trim();
+  }
   if (typeof newSettings.temperature === 'number') {
     LLM_SETTINGS.temperature = Math.max(0.0, Math.min(1.0, parseFloat(newSettings.temperature.toFixed(2))));
   }
   if (typeof newSettings.topP === 'number') {
     LLM_SETTINGS.topP = Math.max(0.1, Math.min(1.0, parseFloat(newSettings.topP.toFixed(2))));
   }
-  if (newSettings.persona && ['concierge', 'technical', 'friendly', 'concise'].includes(newSettings.persona)) {
+  if (typeof newSettings.topK === 'number') {
+    LLM_SETTINGS.topK = Math.max(1, Math.min(100, Math.round(newSettings.topK)));
+  }
+  if (typeof newSettings.maxTokens === 'number') {
+    LLM_SETTINGS.maxTokens = Math.max(256, Math.min(8192, Math.round(newSettings.maxTokens)));
+  }
+  if (typeof newSettings.presencePenalty === 'number') {
+    LLM_SETTINGS.presencePenalty = Math.max(-2.0, Math.min(2.0, parseFloat(newSettings.presencePenalty.toFixed(2))));
+  }
+  if (typeof newSettings.frequencyPenalty === 'number') {
+    LLM_SETTINGS.frequencyPenalty = Math.max(-2.0, Math.min(2.0, parseFloat(newSettings.frequencyPenalty.toFixed(2))));
+  }
+  if (typeof newSettings.ragTopK === 'number') {
+    LLM_SETTINGS.ragTopK = Math.max(1, Math.min(20, Math.round(newSettings.ragTopK)));
+  }
+  if (typeof newSettings.memoryTopK === 'number') {
+    LLM_SETTINGS.memoryTopK = Math.max(1, Math.min(15, Math.round(newSettings.memoryTopK)));
+  }
+  if (typeof newSettings.similarityThreshold === 'number') {
+    LLM_SETTINGS.similarityThreshold = Math.max(0.2, Math.min(0.95, parseFloat(newSettings.similarityThreshold.toFixed(2))));
+  }
+  if (newSettings.persona && ['concierge', 'technical', 'friendly', 'concise', 'principal_architect', 'legal_compliance'].includes(newSettings.persona)) {
     LLM_SETTINGS.persona = newSettings.persona;
   }
-  if (newSettings.detailLevel && ['short', 'medium', 'detailed'].includes(newSettings.detailLevel)) {
+  if (newSettings.detailLevel && ['short', 'medium', 'detailed', 'concise', 'balanced', 'comprehensive'].includes(newSettings.detailLevel)) {
     LLM_SETTINGS.detailLevel = newSettings.detailLevel;
+  }
+  if (newSettings.responseFormat && ['markdown', 'structured_report', 'executive_brief'].includes(newSettings.responseFormat)) {
+    LLM_SETTINGS.responseFormat = newSettings.responseFormat;
   }
   if (typeof newSettings.groundTruthEnforced === 'boolean') {
     LLM_SETTINGS.groundTruthEnforced = newSettings.groundTruthEnforced;
@@ -3286,9 +3435,18 @@ app.post('/api/support/settings', (req, res) => {
     }
   }
 
+  broadcastEvent('LLM_SETTINGS_UPDATED', {
+    provider: LLM_SETTINGS.provider,
+    model: LLM_SETTINGS.model,
+    temperature: LLM_SETTINGS.temperature,
+    topP: LLM_SETTINGS.topP,
+    topK: LLM_SETTINGS.topK,
+    maxTokens: LLM_SETTINGS.maxTokens,
+  });
+
   res.json({
     success: true,
-    message: 'LLM model parameters updated successfully.',
+    message: 'LLM live API & model parameters updated and synced with Admin Dashboard.',
     settings: {
       ...LLM_SETTINGS,
       customApiKeyConfigured: !!LLM_SETTINGS.customApiKey,
@@ -3299,6 +3457,42 @@ app.post('/api/support/settings', (req, res) => {
   });
 });
 
+// 2b. POST /api/support/test-connection (Verify Live LLM API key latency & status)
+app.post('/api/support/test-connection', async (req, res) => {
+  const { provider = LLM_SETTINGS.provider, apiKey } = req.body || {};
+  const cleanKey = apiKey && !String(apiKey).includes('••••') ? String(apiKey).trim() : LLM_SETTINGS.customApiKey;
+  const start = Date.now();
+  try {
+    if (provider === 'gemini') {
+      const k = cleanKey || process.env.GEMINI_API_KEY;
+      if (!k) return res.json({ success: false, status: 'notice', message: 'No Gemini API key entered. Using offline Adaptive Neural Engine.' });
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${k}`);
+      return res.json({ success: r.ok, latencyMs: Date.now() - start, message: r.ok ? 'Live Google Gemini API verified!' : `Gemini HTTP ${r.status}` });
+    }
+    if (provider === 'openai') {
+      const k = cleanKey || process.env.OPENAI_API_KEY;
+      if (!k) return res.json({ success: false, status: 'notice', message: 'No OpenAI API key entered.' });
+      const r = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${k}` } });
+      return res.json({ success: r.ok, latencyMs: Date.now() - start, message: r.ok ? 'Live OpenAI GPT API verified!' : `OpenAI HTTP ${r.status}` });
+    }
+    if (provider === 'anthropic') {
+      const k = cleanKey || process.env.ANTHROPIC_API_KEY;
+      if (!k) return res.json({ success: false, status: 'notice', message: 'No Anthropic API key entered.' });
+      const r = await fetch('https://api.anthropic.com/v1/models', { headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01' } });
+      return res.json({ success: r.ok, latencyMs: Date.now() - start, message: r.ok ? 'Live Anthropic Claude API verified!' : `Anthropic HTTP ${r.status}` });
+    }
+    if (provider === 'deepseek') {
+      const k = cleanKey || process.env.DEEPSEEK_API_KEY;
+      if (!k) return res.json({ success: false, status: 'notice', message: 'No DeepSeek API key entered.' });
+      const r = await fetch('https://api.deepseek.com/v1/models', { headers: { Authorization: `Bearer ${k}` } });
+      return res.json({ success: r.ok, latencyMs: Date.now() - start, message: r.ok ? 'Live DeepSeek API verified!' : `DeepSeek HTTP ${r.status}` });
+    }
+    return res.json({ success: true, latencyMs: 12, message: 'Built-in Adaptive Neural Engine active.' });
+  } catch (err) {
+    return res.json({ success: false, latencyMs: Date.now() - start, message: err.message });
+  }
+});
+
 // 3. GET /api/support/chat
 app.get('/api/support/chat', (req, res) => {
   res.json({
@@ -3306,9 +3500,17 @@ app.get('/api/support/chat', (req, res) => {
     activeExecutive: EXECUTIVE_PROFILE,
     executiveTakeover: IS_EXECUTIVE_TAKEOVER,
     llmSettings: {
+      provider: LLM_SETTINGS.provider,
+      model: LLM_SETTINGS.model,
       temperature: LLM_SETTINGS.temperature,
       topP: LLM_SETTINGS.topP,
+      topK: LLM_SETTINGS.topK,
+      maxTokens: LLM_SETTINGS.maxTokens,
+      presencePenalty: LLM_SETTINGS.presencePenalty,
+      frequencyPenalty: LLM_SETTINGS.frequencyPenalty,
       persona: LLM_SETTINGS.persona,
+      detailLevel: LLM_SETTINGS.detailLevel,
+      responseFormat: LLM_SETTINGS.responseFormat,
       preferredLanguage: LLM_SETTINGS.preferredLanguage,
     },
   });
@@ -3321,7 +3523,11 @@ app.post('/api/support/chat', async (req, res) => {
     return res.status(400).json({ error: 'Message text is required.' });
   }
 
-  const activeSettings = { ...LLM_SETTINGS, ...(clientSettings || {}) };
+  const sanitizedClient = { ...(clientSettings || {}) };
+  if (typeof sanitizedClient.customApiKey === 'string' && sanitizedClient.customApiKey.includes('••••')) {
+    delete sanitizedClient.customApiKey;
+  }
+  const activeSettings = { ...LLM_SETTINGS, ...sanitizedClient };
 
   const now = new Date();
   const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -3358,7 +3564,7 @@ app.post('/api/support/chat', async (req, res) => {
     read: false,
   });
 
-  // If Executive has not taken over, generate high-accuracy Multilingual ChatGPT-style response
+  // If Executive has not taken over, call Live Multi-LLM Gateway or Adaptive Neural Engine
   let autoReply = null;
   if (!IS_EXECUTIVE_TAKEOVER) {
     const activeOrder = ORDERS.find((o) => o.id === orderId) || ORDERS[0];
@@ -3378,16 +3584,69 @@ app.post('/api/support/chat', async (req, res) => {
       sha256: activeOrder.sha256Proof || '8f4a19c0b11234567890abcdef1234567890abcdef1234567890abcdef39b1a',
     };
 
-    // Attempt External Gemini API if key is present
     let llmResult = null;
-    const apiKey = activeSettings.customApiKey || process.env.GEMINI_API_KEY;
-    if (apiKey && apiKey.trim()) {
-      llmResult = await callExternalGeminiAPI(apiKey.trim(), text, language, resolvedContext, activeSettings);
+    const provId = activeSettings.provider || 'gemini';
+    const modId = activeSettings.model || 'gemini-1.5-flash';
+    const keyCandidate =
+      (activeSettings.customApiKey && !String(activeSettings.customApiKey).includes('••••') ? activeSettings.customApiKey : '') ||
+      process.env[`${provId.toUpperCase()}_API_KEY`] ||
+      '';
+
+    if (keyCandidate.trim()) {
+      const ctxPrompt = `You are DisruptionIQ Customer Concierge connected to Admin Operations.\nOrder: ${resolvedContext.id} (${resolvedContext.product})\nCustomer: ${resolvedContext.customer}\nETA: ${resolvedContext.eta}\nLocation: ${resolvedContext.location}\nDriver: ${resolvedContext.driver} (${resolvedContext.vehicle})\nSeal SHA-256: ${resolvedContext.sha256}\nLanguage: ${language}. Persona: ${activeSettings.persona}. Detail: ${activeSettings.detailLevel}.`;
+      const gw = await generateLlmResponse({
+        prompt: text,
+        conversationHistory: SUPPORT_CHAT_STORE.slice(-6, -1),
+        systemPrompt: ctxPrompt,
+        providerId: provId,
+        modelId: modId,
+        parameters: {
+          temperature: activeSettings.temperature,
+          topP: activeSettings.topP,
+          topK: activeSettings.topK,
+          maxTokens: activeSettings.maxTokens,
+          presencePenalty: activeSettings.presencePenalty,
+          frequencyPenalty: activeSettings.frequencyPenalty,
+          customApiKey: keyCandidate.trim(),
+        },
+      });
+      if (gw?.isLiveApi && gw?.text) {
+        llmResult = {
+          text: gw.text,
+          lang: language,
+          confidence: 0.99,
+          parameters: {
+            engine: `${gw.providerUsed.toUpperCase()} Live (${gw.modelUsed})`,
+            isLiveApi: true,
+            provider: gw.providerUsed,
+            model: gw.modelUsed,
+            temperature: activeSettings.temperature,
+            topP: activeSettings.topP,
+            topK: activeSettings.topK,
+            maxTokens: activeSettings.maxTokens,
+            presencePenalty: activeSettings.presencePenalty,
+            frequencyPenalty: activeSettings.frequencyPenalty,
+            persona: activeSettings.persona,
+            detailLevel: activeSettings.detailLevel,
+            groundTruthVerified: true,
+          },
+        };
+      }
     }
 
-    // Fall back to Adaptive Dynamic Neural Engine (with Tamil & full multilingual support)
+    // Fall back gracefully to Multilingual Adaptive Dynamic Neural Engine
     if (!llmResult) {
       llmResult = generateMultilingualLLMReply(text, language, resolvedContext, activeSettings);
+      llmResult.parameters = {
+        ...(llmResult.parameters || {}),
+        isLiveApi: false,
+        provider: activeSettings.provider || 'local_engine',
+        model: activeSettings.model || 'adaptive-neural',
+        topK: activeSettings.topK ?? 40,
+        maxTokens: activeSettings.maxTokens ?? 2048,
+        presencePenalty: activeSettings.presencePenalty ?? 0,
+        frequencyPenalty: activeSettings.frequencyPenalty ?? 0,
+      };
     }
 
     autoReply = {
@@ -3404,12 +3663,132 @@ app.post('/api/support/chat', async (req, res) => {
     SUPPORT_CHAT_STORE.push(autoReply);
   }
 
+  broadcastEvent('USER_ADMIN_CHAT_SYNC', {
+    channel: 'customer_care',
+    orderId,
+    customerMsg,
+    autoReply,
+    executiveTakeover: IS_EXECUTIVE_TAKEOVER,
+    messagesCount: SUPPORT_CHAT_STORE.length,
+    timestamp: new Date().toISOString(),
+  });
+
   res.json({
     success: true,
     messages: SUPPORT_CHAT_STORE,
     userMessage: customerMsg,
     autoReply,
     executiveTakeover: IS_EXECUTIVE_TAKEOVER,
+  });
+});
+
+// 4b. GET /api/support/chat/report?format=pdf|csv (Download Customer-Admin Chatbot Report)
+app.get('/api/support/chat/report', (req, res) => {
+  const { format = 'pdf', orderId = '#ORD-7842' } = req.query;
+  const activeOrder = ORDERS.find((o) => o.id === orderId) || ORDERS[0];
+  const customerName = activeOrder?.customer || 'Praveen';
+  const reportId = `REP-CHAT-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
+
+  if (format === 'csv') {
+    const csv = generateConversationCsvReport({
+      reportId,
+      conversationId: `SUPPORT-${orderId.replace('#', '')}`,
+      title: `Customer Care & LLM Chatbot Conversation (${orderId})`,
+      source: 'User Portal <-> Admin Customer Care Desk',
+      userId: customerName,
+      parameters: LLM_SETTINGS,
+      messages: SUPPORT_CHAT_STORE,
+    });
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="Distributive_Chat_Report_${orderId.replace('#', '')}.csv"`);
+    return res.send(csv);
+  }
+
+  const pdfBuf = generateConversationPdfReport({
+    reportId,
+    conversationId: `SUPPORT-${orderId.replace('#', '')}`,
+    title: `Customer Care & LLM Chatbot Conversation (${orderId})`,
+    source: 'User Portal <-> Admin Customer Care Desk',
+    userId: 'customer_praveen',
+    customerName,
+    orderId,
+    parameters: LLM_SETTINGS,
+    messages: SUPPORT_CHAT_STORE,
+  });
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="Distributive_Chat_Report_${orderId.replace('#', '')}.pdf"`);
+  return res.send(pdfBuf);
+});
+
+// 4c. POST /api/support/chat/sync-report (Create Report in Admin Reports Archive from Chatbot Conversation)
+app.post('/api/support/chat/sync-report', (req, res) => {
+  const { orderId = '#ORD-7842', customerName = 'Praveen', generatedBy = 'User-Admin Bridge' } = req.body || {};
+  const activeOrder = ORDERS.find((o) => o.id === orderId) || ORDERS[0];
+  const reportId = `REP-CHAT-${Math.floor(1000 + Math.random() * 9000)}`;
+  const sha256Hash = computeConversationDigest({ reportId, orderId, turns: SUPPORT_CHAT_STORE.length });
+
+  const newRep = {
+    reportId,
+    orderId,
+    rawOrderId: orderId.replace('#', ''),
+    customer: customerName || activeOrder?.customer || 'Praveen',
+    product: activeOrder?.product || 'Laptop 15" Pro & Chatbot Audit',
+    sku: activeOrder?.sku || 'SKU-501',
+    priority: activeOrder?.priority || 'P1 Urgent',
+    predictionCategory: 'P1',
+    preferenceId: 'PREF-AI-CHAT',
+    preferenceLabel: `LLM Report (${LLM_SETTINGS.model})`,
+    archivedAt: new Date().toLocaleString(),
+    integrityStatus: 'Verified Sealed',
+    statusCode: 'VERIFIED',
+    weight: activeOrder?.tareWeight || '3.45 kg',
+    carrier: activeOrder?.carrier || 'FastLogix Express',
+    sha256Hash,
+    hashSnippet: `${sha256Hash.slice(0, 8)}...${sha256Hash.slice(-5)}`,
+    merkleRoot: `0x${sha256Hash.slice(0, 32)}`,
+    blockHeight: `#${Math.floor(840000 + Math.random() * 5000)}`,
+    cameraFeed: {
+      id: 'CAM-CHAT-LOG',
+      label: 'LLM Conversation Audit Ledger',
+      image: '/inspection_camera_laptop.jpg',
+      timestamp: new Date().toLocaleTimeString(),
+      confidence: '99.8%',
+      status: 'VERIFIED',
+    },
+    scanLog: `${SUPPORT_CHAT_STORE.length} conversation turns synced from User <-> Admin LLM Chat`,
+    conversationMessages: [...SUPPORT_CHAT_STORE],
+    llmParameters: {
+      provider: LLM_SETTINGS.provider,
+      model: LLM_SETTINGS.model,
+      temperature: LLM_SETTINGS.temperature,
+      topP: LLM_SETTINGS.topP,
+      topK: LLM_SETTINGS.topK,
+      maxTokens: LLM_SETTINGS.maxTokens,
+      presencePenalty: LLM_SETTINGS.presencePenalty,
+      frequencyPenalty: LLM_SETTINGS.frequencyPenalty,
+    },
+    pdfDownloadUrl: `/api/reports/${reportId}/export?format=pdf`,
+    csvDownloadUrl: `/api/reports/${reportId}/export?format=csv`,
+    generatedBy,
+  };
+
+  LIVE_REPORTS.unshift(newRep);
+  ACTIVITY_STREAM.unshift({
+    id: `ACT-${Date.now()}`,
+    source: 'LLM Chatbot Report Bridge',
+    action: `Conversation Report Published: ${reportId}`,
+    details: `${SUPPORT_CHAT_STORE.length} chat turns synced between User & Admin Dashboard. PDF & CSV exports ready.`,
+    timestamp: 'Just now',
+    type: 'main',
+  });
+  saveDatabase();
+  broadcastEvent('REPORT_GENERATED', { report: newRep });
+
+  res.status(201).json({
+    success: true,
+    report: newRep,
+    pdfUrl: newRep.pdfDownloadUrl,
+    csvUrl: newRep.csvDownloadUrl,
   });
 });
 
@@ -3445,6 +3824,13 @@ app.post('/api/support/executive-reply', (req, res) => {
     type: 'main',
   });
 
+  broadcastEvent('USER_ADMIN_CHAT_SYNC', {
+    channel: 'executive_reply',
+    reply: execMsg,
+    messagesCount: SUPPORT_CHAT_STORE.length,
+    timestamp: new Date().toISOString(),
+  });
+
   res.json({
     success: true,
     messages: SUPPORT_CHAT_STORE,
@@ -3472,6 +3858,11 @@ app.post('/api/support/toggle-takeover', (req, res) => {
   };
 
   SUPPORT_CHAT_STORE.push(systemNote);
+  broadcastEvent('USER_ADMIN_CHAT_SYNC', {
+    channel: 'takeover_toggle',
+    executiveTakeover: IS_EXECUTIVE_TAKEOVER,
+    timestamp: new Date().toISOString(),
+  });
 
   res.json({
     success: true,
@@ -3685,6 +4076,20 @@ app.post('/api/disruptions/inject', (req, res) => {
     trk.eta = '2h 45m (Delayed)';
   }
 
+  NOTIFICATIONS.unshift({
+    id: `NOTIF-${Date.now()}`,
+    title: `High-Severity Disruption: ${newDis.id}`,
+    message: `${newDis.type} at ${newDis.location} affecting ${newDis.affectedEntity}.`,
+    time: 'Just now',
+    unread: true,
+    type: 'danger',
+    channel: 'DisruptionIQ Alert',
+    recipient: 'Fleet Operations',
+  });
+
+  saveDatabase();
+  broadcastEvent('DISRUPTION_INJECTED', { disruption: newDis });
+
   res.status(201).json(newDis);
 });
 
@@ -3782,9 +4187,54 @@ app.post('/api/reports/:id/verify', (req, res) => {
 
 app.get('/api/reports/:id/export', (req, res) => {
   const { id } = req.params;
+  const { format = 'json' } = req.query;
   const target = LIVE_REPORTS.find((r) => r.reportId === id || r.rawOrderId === id);
   if (!target) {
     return res.status(404).json({ error: 'Report not found' });
+  }
+
+  const msgs =
+    Array.isArray(target.conversationMessages) && target.conversationMessages.length > 0
+      ? target.conversationMessages
+      : [
+          {
+            role: 'system',
+            senderName: 'Evidence Ledger',
+            created_at: target.archivedAt,
+            content: `${target.product} (${target.orderId}) | Status: ${target.integrityStatus} | ${target.scanLog || 'Sealed'}`,
+          },
+        ];
+
+  if (format === 'csv') {
+    const csv = generateConversationCsvReport({
+      reportId: target.reportId,
+      conversationId: target.orderId,
+      title: `${target.product} (${target.orderId})`,
+      source: target.preferenceLabel || 'Admin Reports Archive',
+      userId: target.customer,
+      parameters: target.llmParameters || LLM_SETTINGS,
+      messages: msgs,
+    });
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${target.reportId}.csv"`);
+    return res.send(csv);
+  }
+
+  if (format === 'pdf') {
+    const pdfBuf = generateConversationPdfReport({
+      reportId: target.reportId,
+      conversationId: target.orderId,
+      title: `${target.product} (${target.orderId})`,
+      source: target.preferenceLabel || 'Admin Reports Archive',
+      userId: target.customer,
+      customerName: target.customer,
+      orderId: target.orderId,
+      parameters: target.llmParameters || LLM_SETTINGS,
+      messages: msgs,
+    });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${target.reportId}.pdf"`);
+    return res.send(pdfBuf);
   }
 
   const exportBundle = {
@@ -3797,10 +4247,12 @@ app.get('/api/reports/:id/export', (req, res) => {
     merkleRoot: target.merkleRoot,
     blockHeight: target.blockHeight,
     timestamp: target.archivedAt,
-    cameraSnapshotId: target.cameraFeed.id,
+    cameraSnapshotId: target.cameraFeed?.id || 'CAM-ARCHIVE',
     scanVerification: target.scanLog,
     scaleReading: target.weight,
     carrierEscort: target.carrier,
+    llmParameters: target.llmParameters || null,
+    conversationMessages: target.conversationMessages || null,
     digitalAuditCertificate: `CERT-${target.reportId}-VERIFIED-SEAL`,
     exportedAt: new Date().toISOString(),
   };
@@ -3808,9 +4260,77 @@ app.get('/api/reports/:id/export', (req, res) => {
   res.json(exportBundle);
 });
 
+app.post('/api/reports/from-conversation', (req, res) => {
+  const { conversationId, title, userId = 'admin', messages = [], parameters = {} } = req.body || {};
+  const reportId = `REP-AI-${Math.floor(1000 + Math.random() * 9000)}`;
+  const sha256Hash = computeConversationDigest({ reportId, conversationId, count: messages.length });
+  const newRep = {
+    reportId,
+    orderId: conversationId || '#AI-THREAD',
+    rawOrderId: conversationId || 'AI-THREAD',
+    customer: userId === 'admin' ? 'Admin Controller' : userId,
+    product: title || 'Distributive IQ AI Copilot Analysis',
+    sku: 'AI-COPILOT',
+    priority: 'P1 Urgent',
+    predictionCategory: 'P1',
+    preferenceId: 'PREF-AI-COPILOT',
+    preferenceLabel: `Copilot Report (${parameters.model || 'gemini-1.5-pro'})`,
+    archivedAt: new Date().toLocaleString(),
+    integrityStatus: 'Verified Sealed',
+    statusCode: 'VERIFIED',
+    weight: `${messages.length} turns`,
+    carrier: parameters.provider || 'Multi-LLM Gateway',
+    sha256Hash,
+    hashSnippet: `${sha256Hash.slice(0, 8)}...${sha256Hash.slice(-5)}`,
+    merkleRoot: `0x${sha256Hash.slice(0, 32)}`,
+    blockHeight: `#${Math.floor(840000 + Math.random() * 5000)}`,
+    cameraFeed: {
+      id: 'COPILOT-AUDIT',
+      label: 'AI Copilot Conversation Audit',
+      image: '/inspection_camera_laptop.jpg',
+      timestamp: new Date().toLocaleTimeString(),
+      confidence: '99.8%',
+      status: 'VERIFIED',
+    },
+    scanLog: `${messages.length} turns exported from Distributive IQ Copilot`,
+    conversationMessages: messages,
+    llmParameters: parameters,
+  };
+  LIVE_REPORTS.unshift(newRep);
+  saveDatabase();
+  broadcastEvent('REPORT_GENERATED', { report: newRep });
+  res.status(201).json({ success: true, report: newRep });
+});
+
 // Notifications
+function normalizeNotification(n) {
+  const isUnread = n.unread !== undefined ? Boolean(n.unread) : n.read === false;
+  return {
+    ...n,
+    unread: isUnread,
+    read: !isUnread,
+    time: n.time || n.timestamp || 'Just now',
+    channel: n.channel || 'In-App & Real-Time SSE',
+    recipient: n.recipient || 'Logistics Operations',
+    type: n.type || 'info',
+  };
+}
+
 app.get('/api/notifications', (req, res) => {
-  res.json(NOTIFICATIONS);
+  res.json(NOTIFICATIONS.map(normalizeNotification));
+});
+
+app.post('/api/notifications/read-all', (req, res) => {
+  NOTIFICATIONS = NOTIFICATIONS.map((n) => ({ ...n, unread: false, read: true }));
+  broadcastEvent('NOTIFICATIONS_UPDATED', { notifications: NOTIFICATIONS.map(normalizeNotification) });
+  res.json({ success: true, notifications: NOTIFICATIONS.map(normalizeNotification) });
+});
+
+app.post('/api/notifications/:id/read', (req, res) => {
+  const { id } = req.params;
+  NOTIFICATIONS = NOTIFICATIONS.map((n) => (n.id === id ? { ...n, unread: false, read: true } : n));
+  broadcastEvent('NOTIFICATIONS_UPDATED', { notifications: NOTIFICATIONS.map(normalizeNotification) });
+  res.json({ success: true, id });
 });
 
 // Settings
@@ -3829,31 +4349,189 @@ app.post('/api/settings', (req, res) => {
 const sseClients = new Set();
 
 app.get('/api/events', (req, res) => {
+  // Recycle oldest SSE stream if >2 open so stale tabs never starve Chromium's 6-socket pool
+  if (sseClients.size >= 2) {
+    const oldest = sseClients.values().next().value;
+    if (oldest) {
+      sseClients.delete(oldest);
+      try { oldest.end(); } catch {}
+    }
+  }
+  req.socket?.setTimeout(18000);
+  req.socket?.setNoDelay?.(true);
+  req.socket?.setKeepAlive?.(false);
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
-    'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive',
+    'Cache-Control': 'no-cache, no-transform',
+    'Connection': 'close',
+    'X-Accel-Buffering': 'no',
   });
-  res.write(`data: ${JSON.stringify({ type: 'CONNECTED', timestamp: Date.now() })}\n\n`);
+  res.flushHeaders?.();
+  res.write(`retry: 3000\ndata: ${JSON.stringify({ type: 'CONNECTED', timestamp: Date.now() })}\n\n`);
   sseClients.add(res);
 
-  const heartbeat = setInterval(() => {
-    try {
-      res.write(': heartbeat\n\n');
-    } catch {
-      clearInterval(heartbeat);
-      sseClients.delete(res);
-    }
-  }, 20000);
+  const maxLifetime = setTimeout(() => {
+    sseClients.delete(res);
+    try { res.end(); } catch {}
+  }, 14000);
 
   req.on('close', () => {
-    clearInterval(heartbeat);
+    clearTimeout(maxLifetime);
     sseClients.delete(res);
   });
 });
 
+// ==========================================
+// DRIVER ACCIDENT -> HOSPITAL EMERGENCY ALERT APIS
+// ==========================================
+let HOSPITAL_ACCIDENT_ALERTS = [];
+
+app.get('/api/emergency/hospitals', (req, res) => {
+  const lat = Number(req.query.lat ?? 18.7885);
+  const lng = Number(req.query.lng ?? 73.3426);
+  const nearest = findNearestHospitals(lat, lng, Number(req.query.limit || 7));
+  res.json({ hospitals: nearest, allHospitalsCount: CORRIDOR_HOSPITALS.length });
+});
+
+app.get('/api/emergency/accident-alerts', (req, res) => {
+  res.json({ alerts: HOSPITAL_ACCIDENT_ALERTS });
+});
+
+app.post('/api/emergency/accident-alert', (req, res) => {
+  const {
+    vehicleId = 'TRK-4587',
+    shipmentId = 'SHP-1025',
+    driverName = 'Rajesh Kumar',
+    lat = 18.7885,
+    lng = 73.3426,
+    locationLabel = 'Khopoli Ghat (NH-48 KM 74)',
+    impactGForce = 4.6,
+    speedBeforeKmH = 68,
+    reason = 'Severe Deceleration / Collision Impact Detected',
+  } = req.body || {};
+
+  const nearestList = findNearestHospitals(lat, lng, 3);
+  const primaryHospital = nearestList[0];
+  const backupHospital = nearestList[1] || primaryHospital;
+
+  const alertRecord = {
+    id: `EMS-ACC-${Date.now().toString().slice(-6)}`,
+    vehicleId,
+    shipmentId,
+    driverName,
+    coordinates: { lat: Number(lat), lng: Number(lng) },
+    locationLabel,
+    impactGForce: Number(impactGForce),
+    speedBeforeKmH: Number(speedBeforeKmH),
+    speedAfterKmH: 0,
+    reason,
+    status: 'HOSPITAL_ALERTED',
+    primaryHospital,
+    backupHospital,
+    ambulanceDispatchId: `AMB-108-${Math.floor(1000 + Math.random() * 9000)}`,
+    alertedAt: new Date().toISOString(),
+    timeline: [
+      { time: new Date().toLocaleTimeString(), step: 'Collision / Accident SOS detected by telematics' },
+      { time: new Date().toLocaleTimeString(), step: `Dispatched SMS + Hospital Trauma API alert to ${primaryHospital.name} (${primaryHospital.distanceKm} km, ETA ${primaryHospital.ambulanceEtaMins}m)` },
+    ],
+  };
+
+  HOSPITAL_ACCIDENT_ALERTS.unshift(alertRecord);
+  HOSPITAL_ACCIDENT_ALERTS = HOSPITAL_ACCIDENT_ALERTS.slice(0, 20);
+
+  const shp = SHIPMENTS.find((s) => s.id === vehicleId) || SHIPMENTS[0];
+  if (shp) {
+    shp.status = 'Accident SOS — Hospital Alerted';
+    shp.speedKmH = 0;
+    shp.currentLocation = locationLabel;
+    shp.coordinates = { lat: Number(lat), lng: Number(lng) };
+  }
+
+  NOTIFICATIONS.unshift({
+    id: `NOTIF-${Date.now()}`,
+    title: `HOSPITAL SOS ALERT: ${driverName} (${vehicleId})`,
+    message: `Driver accident reported at ${locationLabel}. Alerted ${primaryHospital.name} (${primaryHospital.distanceKm} km away • Ambulance ETA ${primaryHospital.ambulanceEtaMins} mins • Desk: ${primaryHospital.emergencyDesk}).`,
+    time: 'Just now',
+    unread: true,
+    read: false,
+    type: 'danger',
+    channel: '108 EMS & Trauma API + SMS',
+    recipient: `${primaryHospital.name} & SOC Dispatch`,
+  });
+
+  ACTIVITY_STREAM.unshift({
+    id: `ACT-ACC-${Date.now()}`,
+    type: 'HOSPITAL_EMERGENCY_ALERT',
+    message: `EMS Alert ${alertRecord.id}: ${primaryHospital.name} dispatched ambulance ${alertRecord.ambulanceDispatchId} to ${vehicleId} at ${locationLabel}.`,
+    timestamp: new Date().toISOString(),
+    severity: 'CRITICAL',
+  });
+
+  saveDatabase();
+  broadcastEvent('DRIVER_ACCIDENT_HOSPITAL_ALERT', { alert: alertRecord });
+  res.status(201).json({ success: true, alert: alertRecord, nearbyHospitals: nearestList });
+});
+
+app.post('/api/emergency/accident-alert/:id/status', (req, res) => {
+  const { id } = req.params;
+  const { status = 'AMBULANCE_DISPATCHED', escalateToBackup = false } = req.body || {};
+  const alert = HOSPITAL_ACCIDENT_ALERTS.find((a) => a.id === id);
+  if (!alert) return res.status(404).json({ error: 'Emergency alert not found' });
+
+  if (escalateToBackup && alert.backupHospital) {
+    const prev = alert.primaryHospital;
+    alert.primaryHospital = alert.backupHospital;
+    alert.backupHospital = prev;
+    alert.timeline.unshift({
+      time: new Date().toLocaleTimeString(),
+      step: `Escalated EMS Dispatch to ${alert.primaryHospital.name} (${alert.primaryHospital.distanceKm} km)`,
+    });
+  }
+
+  alert.status = status;
+  alert.updatedAt = new Date().toISOString();
+  alert.timeline.unshift({
+    time: new Date().toLocaleTimeString(),
+    step: `EMS status updated to ${status.replace(/_/g, ' ')}`,
+  });
+
+  if (status === 'RESOLVED') {
+    const shp = SHIPMENTS.find((s) => s.id === alert.vehicleId);
+    if (shp && String(shp.status || '').includes('Accident')) {
+      shp.status = 'In Transit';
+      shp.speedKmH = 38;
+    }
+  }
+
+  saveDatabase();
+  broadcastEvent('DRIVER_ACCIDENT_HOSPITAL_ALERT', { alert });
+  res.json({ success: true, alert });
+});
+
+const RECENT_REALTIME_EVENTS = [];
+let realtimeEventSeq = 0;
+let lastRecentPollAt = 0;
+
+app.get('/api/events/recent', (req, res) => {
+  lastRecentPollAt = Date.now();
+  const since = Number(req.query.since || 0);
+  if (!since || since > realtimeEventSeq) {
+    return res.json({ latestSeq: realtimeEventSeq, events: [] });
+  }
+  const events = RECENT_REALTIME_EVENTS.filter((e) => e.seq > since);
+  return res.json({ latestSeq: realtimeEventSeq, events });
+});
+
 function broadcastEvent(type, data) {
-  const payload = JSON.stringify({ type, data, timestamp: new Date().toISOString() });
+  const timestamp = new Date().toISOString();
+  const seq = ++realtimeEventSeq;
+  const entry = { seq, type, data, timestamp };
+  RECENT_REALTIME_EVENTS.push(entry);
+  if (RECENT_REALTIME_EVENTS.length > 150) {
+    RECENT_REALTIME_EVENTS.shift();
+  }
+
+  const payload = JSON.stringify({ type, data, timestamp, seq });
   for (const client of sseClients) {
     try {
       client.write(`event: ${type}\ndata: ${payload}\n\n`);
@@ -3867,7 +4545,157 @@ function broadcastEvent(type, data) {
 registerTrajectoryRoutes(app, broadcastEvent);
 
 // Register all Conversational Intelligence, Persistent Memory, RAG & Multi-LLM endpoints
-registerIntelligenceRoutes(app, broadcastEvent);
+registerIntelligenceRoutes(app, broadcastEvent, () => ({
+  metrics: METRICS,
+  activeTruck: SHIPMENTS.find((s) => s.id === 'TRK-4587') || SHIPMENTS[0],
+  totalShipments: SHIPMENTS.length,
+  shipments: SHIPMENTS.slice(0, 12),
+  orders: ORDERS.slice(0, 20),
+  inventory: INVENTORY.slice(0, 20),
+  openDisruptions: DISRUPTIONS.filter((d) => d.status !== 'Resolved').slice(0, 10),
+  workerTasks: WORKER_TASKS.slice(0, 15),
+  openWorkerTasks: WORKER_TASKS.filter((t) => t.status !== 'COMPLETED').length,
+  warehouses: WAREHOUSES.map((w) => ({ id: w.id, name: w.name, utilizationPct: w.utilizationPct, city: w.city })),
+  notifications: NOTIFICATIONS.slice(0, 8),
+  hospitals: CORRIDOR_HOSPITALS,
+  hospitalAlerts: HOSPITAL_ACCIDENT_ALERTS.slice(0, 5),
+}));
+
+// Register Real-Time UI & Chat Multi-Language Translation Service
+registerTranslationRoutes(app, broadcastEvent);
+
+// Authoritative Provenance & Sync for Trusted Kaggle / HuggingFace / CISA / Open-Meteo Feeds
+app.get('/api/datasets/provenance', (req, res) => {
+  try {
+    const provFile = path.resolve('data', 'external_datasets', 'provenance_summary.json');
+    if (fs.existsSync(provFile)) {
+      return res.json(JSON.parse(fs.readFileSync(provFile, 'utf8')));
+    }
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+  return res.json({ sources: [], message: 'No trusted external dataset provenance found yet.' });
+});
+
+app.post('/api/datasets/sync-trusted', (req, res) => {
+  execFile('python', ['scripts/ingest_real_datasets.py'], { timeout: 45000 }, (err, stdout) => {
+    if (err) {
+      return res.status(500).json({ error: `Ingestion failed: ${err.message}` });
+    }
+    loadDatabase();
+    loadSocCloudDatabase();
+    loadBackhaulDatabase();
+    loadWorkerCoveringDatabase();
+
+    let provenance = null;
+    try {
+      provenance = JSON.parse(stdout);
+    } catch {
+      try {
+        provenance = JSON.parse(fs.readFileSync(path.resolve('data', 'external_datasets', 'provenance_summary.json'), 'utf8'));
+      } catch {}
+    }
+
+    ACTIVITY_STREAM.unshift({
+      id: `ACT-${Date.now()}`,
+      source: 'Trusted Dataset Pipeline (Admin & Worker)',
+      action: 'Synced Kaggle Delhivery + DataCo + CISA KEV + Open-Meteo',
+      details: `Reloaded real operational datasets into Admin & Worker stores cleanly.`,
+      timestamp: 'Just now',
+      type: 'main',
+    });
+    saveDatabase();
+    broadcastEvent('TRUSTED_DATASETS_SYNCED', { provenance });
+    res.json({ success: true, provenance });
+  });
+});
+
+// Register Digital Twin Command Center, AI SOC (15% Risk), Cloud & DevSecOps endpoints
+registerSocCloudRoutes(app, {
+  getShipments: () => SHIPMENTS,
+  getWarehouses: () => WAREHOUSES,
+  getDisruptions: () => DISRUPTIONS,
+  getOrders: () => ORDERS,
+  getInventory: () => INVENTORY,
+  getWorkerTasks: () => WORKER_TASKS,
+  getNotifications: () => NOTIFICATIONS,
+  getReports: () => LIVE_REPORTS,
+  addNotification: (notif) => {
+    NOTIFICATIONS.unshift({
+      id: `NOTIF-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      time: 'Just now',
+      unread: true,
+      read: false,
+      ...notif,
+    });
+    saveDatabase();
+  },
+  broadcastEvent,
+});
+
+// Register Backhaul Optimization, Predictive Diagnostics & Real-Time Data Import endpoints
+registerBackhaulRealtimeRoutes(app, {
+  getOrders: () => ORDERS,
+  getShipments: () => SHIPMENTS,
+  getDisruptions: () => DISRUPTIONS,
+  getMetrics: () => METRICS,
+  addActivity: (act) => ACTIVITY_STREAM.unshift(act),
+  addNotification: (notif) => {
+    NOTIFICATIONS.unshift({
+      id: `NOTIF-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      time: 'Just now',
+      unread: true,
+      read: false,
+      ...notif,
+    });
+  },
+  saveMainDb: saveDatabase,
+  broadcastEvent,
+});
+
+// Register Independent Distributive Covering Worker Dashboard Routes (Shared DB + RBAC)
+registerWorkerCoveringRoutes(app, {
+  getOrders: () => ORDERS,
+  getInventory: () => INVENTORY,
+  getShipments: () => SHIPMENTS,
+  getWorkerTasks: () => WORKER_TASKS,
+  getWorkerIssues: () => WORKER_ISSUES,
+  getWorkers: () => WORKERS,
+  getWarehouses: () => WAREHOUSES,
+  getFloorplan: () => WAREHOUSE_FLOORPLAN,
+  getActivityStream: () => ACTIVITY_STREAM,
+  addActivity: (act) => ACTIVITY_STREAM.unshift(act),
+  addNotification: (notif) => {
+    NOTIFICATIONS.unshift({
+      id: `NOTIF-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      time: 'Just now',
+      unread: true,
+      read: false,
+      ...notif,
+    });
+  },
+  saveMainDb: saveDatabase,
+  broadcastEvent,
+});
+
+// Register Customer Delivery OTP & Package Barcode Scan APIs (Env/Runtime Keys + SSE Sync)
+registerCustomerVerifyRoutes(app, {
+  getOrders: () => ORDERS,
+  getShipments: () => SHIPMENTS,
+  getInventory: () => INVENTORY,
+  addActivity: (act) => ACTIVITY_STREAM.unshift(act),
+  addNotification: (notif) => {
+    NOTIFICATIONS.unshift({
+      id: `NOTIF-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      time: 'Just now',
+      unread: true,
+      read: false,
+      ...notif,
+    });
+  },
+  saveMainDb: saveDatabase,
+  broadcastEvent,
+});
 
 // ==========================================
 // WORKER AUTHORIZATION & DASHBOARD APIS
@@ -4505,7 +5333,60 @@ app.use((req, res, next) => {
 loadDatabase();
 loadTrajectoryDatabase();
 loadIntelligenceDatabase();
+loadSocCloudDatabase();
+loadBackhaulDatabase();
+loadWorkerCoveringDatabase();
+loadCustomerVerifyDatabase();
 
-app.listen(PORT, '0.0.0.0', () => {
+const httpServer = app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 DisruptionIQ Authoritative Backend running on http://0.0.0.0:${PORT}`);
 });
+httpServer.keepAliveTimeout = 2000;
+httpServer.headersTimeout = 4000;
+
+// Autonomous Real-Time GPS & Telemetry SSE Stream Heartbeat (every 4s while clients connected)
+const LIVE_CORRIDOR_ROUTE = [
+  { lat: 18.9600, lng: 72.8200, speed: 52, heading: 82, wp: 'Mumbai Port Hub (Origin)', pct: 12 },
+  { lat: 19.0300, lng: 73.0200, speed: 68, heading: 95, wp: 'Navi Mumbai Expressway Entry', pct: 24 },
+  { lat: 18.9900, lng: 73.1200, speed: 72, heading: 110, wp: 'Panvel Corridor Waypoint', pct: 35 },
+  { lat: 18.8900, lng: 73.2200, speed: 64, heading: 122, wp: 'Khalapur Toll Plaza', pct: 48 },
+  { lat: 18.7885, lng: 73.3426, speed: 44, heading: 135, wp: 'Khopoli Ghat Corridor', pct: 62 },
+  { lat: 18.7750, lng: 73.3700, speed: 56, heading: 120, wp: 'Khopoli Bypass Exit', pct: 74 },
+  { lat: 18.7500, lng: 73.4100, speed: 62, heading: 115, wp: 'Lonavala Incline Checkpoint', pct: 82 },
+  { lat: 18.7300, lng: 73.6800, speed: 66, heading: 108, wp: 'Talegaon Industrial Hub', pct: 90 },
+  { lat: 18.5679, lng: 73.9143, speed: 34, heading: 85, wp: 'Viman Nagar Delivery Zone, Pune', pct: 96 },
+];
+let liveCorridorTick = 4;
+
+setInterval(() => {
+  if (sseClients.size === 0 && Date.now() - lastRecentPollAt > 15000) return;
+  const trk = SHIPMENTS.find((s) => s.id === 'TRK-4587');
+  if (!trk) return;
+  const stLower = String(trk.status || '').toLowerCase();
+  if (stLower.includes('stopped') || stLower.includes('halted')) return;
+
+  liveCorridorTick = (liveCorridorTick + 1) % LIVE_CORRIDOR_ROUTE.length;
+  const wp = LIVE_CORRIDOR_ROUTE[liveCorridorTick];
+  trk.coordinates = { lat: wp.lat, lng: wp.lng };
+  trk.speedKmH = wp.speed;
+  trk.heading = wp.heading;
+  trk.currentLocation = wp.wp;
+  trk.currentWaypoint = wp.wp;
+  trk.routeProgress = wp.pct;
+  trk.lastUpdate = `Live API Sync • ${new Date().toLocaleTimeString('en-US', { hour12: false })}`;
+
+  broadcastEvent('GPS_LIVE_UPDATE', {
+    shipment: trk,
+    source: 'AUTONOMOUS_REALTIME_STREAM',
+    timestamp: new Date().toISOString(),
+  });
+
+  if (liveCorridorTick % 3 === 0) {
+    broadcastEvent('LIVE_METRICS_TICK', {
+      metrics: METRICS,
+      shipmentId: trk.id,
+      routeProgress: trk.routeProgress,
+      timestamp: new Date().toISOString(),
+    });
+  }
+}, 4000);

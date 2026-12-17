@@ -413,7 +413,7 @@ export function CustomerTrackingView() {
                 Waypoint: <span className="font-semibold text-white">{activeShipment.currentLocation}</span>
               </div>
               <div className="text-[9px] text-cyan-400/80">
-                GPS: {truckCoords[0].toFixed(4)}° N, {truckCoords[1].toFixed(4)}° E
+                GPS: {Number(truckCoords?.[0] ?? 18.7885).toFixed(4)}° N, {Number(truckCoords?.[1] ?? 73.3426).toFixed(4)}° E
               </div>
             </div>
           </div>

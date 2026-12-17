@@ -1,0 +1,23 @@
+{
+  "dataset": "Kaggle Delhivery Indian Logistics Dataset (delhivery_data.csv)",
+  "model_version": "DC-XGB-Delhivery-v1.0",
+  "total_rows_cleaned": 3930,
+  "train_rows": 2947,
+  "test_rows": 983,
+  "split_method": "Chronological by trip_creation_time (75/25 holdout)",
+  "accuracy": 0.6521,
+  "precision_macro": 0.6895,
+  "recall_macro": 0.5976,
+  "macro_f1": 0.6279,
+  "isolation_forest_anomalies_in_test": 137,
+  "feature_columns": [
+    "actual_distance_to_destination",
+    "osrm_time",
+    "osrm_distance",
+    "start_scan_to_end_scan",
+    "segment_actual_time",
+    "segment_osrm_time",
+    "segment_osrm_distance"
+  ],
+  "evaluated_at": "2026-12-17T10:02:26.658960+00:00"
+}

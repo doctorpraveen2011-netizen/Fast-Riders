@@ -1,9 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Settings, ShieldCheck, Save, Sliders, Database, Key, Radio } from 'lucide-react';
+import { Settings, ShieldCheck, Save, Sliders, Database, Key, Radio, Cloud, GitBranch } from 'lucide-react';
 import { useSystemState } from '../../context/SystemStateContext';
+import { SecurityOperationsCenter } from '../security/SecurityOperationsCenter';
+import { CloudDevSecOpsPanel } from '../security/CloudDevSecOpsPanel';
 
-export function SettingsView() {
+export function SettingsView({ initialTab = 'policy' }) {
   const { showToast } = useSystemState();
+  const [settingsTab, setSettingsTab] = useState(initialTab); // 'policy' | 'cloud' | 'devsecops' | 'soc'
+
+  useEffect(() => {
+    if (initialTab) setSettingsTab(initialTab);
+  }, [initialTab]);
   const [settings, setSettings] = useState({
     systemMode: 'Live Hybrid',
     autoRecoveryEnabled: true,
@@ -38,24 +45,60 @@ export function SettingsView() {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-5 max-w-6xl">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">System Configuration & Policy Engine Rules</h1>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">System Configuration, Cloud AWS/ML, DevSecOps &amp; AI SOC</h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Operational priority thresholds, autonomous disruption recovery limits, and GIS API parameters
+            Operational priority rules, Cloud Infrastructure &amp; ML services, DevSecOps CI/CD pipeline, and Security Operations Center
           </p>
         </div>
 
-        <button
-          onClick={handleSave}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
-        >
-          <Save className="w-4 h-4" />
-          Save Configurations
-        </button>
+        {settingsTab === 'policy' && (
+          <button
+            onClick={handleSave}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <Save className="w-4 h-4" />
+            Save Configurations
+          </button>
+        )}
       </div>
+
+      {/* Settings Navigation Tabs: Settings -> Policy | Cloud AWS/ML | DevSecOps | Advanced Security -> SOC */}
+      <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-2xs text-xs">
+        {[
+          { id: 'policy', label: 'Policy & GIS Settings', icon: Sliders },
+          { id: 'cloud', label: 'Cloud Computing (AWS & ML)', icon: Cloud },
+          { id: 'devsecops', label: 'DevSecOps CI/CD Pipeline', icon: GitBranch },
+          { id: 'soc', label: 'Advanced Security → Security Operations Center (SOC)', icon: ShieldCheck },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active = settingsTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setSettingsTab(tab.id)}
+              className={`px-3.5 py-2 rounded-lg font-bold flex items-center gap-2 transition-colors cursor-pointer ${
+                active
+                  ? 'bg-[#123670] text-white shadow-xs'
+                  : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {settingsTab === 'cloud' && <CloudDevSecOpsPanel mode="cloud" showToast={showToast} />}
+      {settingsTab === 'devsecops' && <CloudDevSecOpsPanel mode="devsecops" showToast={showToast} />}
+      {settingsTab === 'soc' && <SecurityOperationsCenter showToast={showToast} />}
+
+      {settingsTab === 'policy' && (
+        <div className="space-y-6 max-w-4xl">
 
       {/* Policy Rules Settings Card */}
       <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4 text-xs">
@@ -154,6 +197,8 @@ export function SettingsView() {
           </div>
         </div>
       </div>
+        </div>
+      )}
     </div>
   );
 }

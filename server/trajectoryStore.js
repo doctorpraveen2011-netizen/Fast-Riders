@@ -444,5 +444,148 @@ export function registerTrajectoryRoutes(app, broadcastEvent) {
 
     res.json({ success: true, message: `GPS Simulation started in ${mode} mode`, simulation: simEvent });
   });
+
+  // 12. GET /api/maps/config (Safe Google Maps capability & browser-key check; never exposes server key)
+  app.get('/api/maps/config', (req, res) => {
+    const rawBrowser = process.env.VITE_GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
+    const browserKey =
+      rawBrowser && !rawBrowser.includes('your_google_maps') ? rawBrowser.trim() : '';
+    const rawServer = process.env.GOOGLE_MAPS_SERVER_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '';
+    const hasServerKey = Boolean(rawServer && !rawServer.includes('your_google_maps'));
+
+    res.json({
+      browserKeyAvailable: Boolean(browserKey),
+      browserKey,
+      serverKeyAvailable: hasServerKey,
+      roadsApiMode: hasServerKey ? 'GOOGLE_ROADS_LIVE' : 'GEOMETRIC_CORRIDOR_FALLBACK',
+      routesApiMode: hasServerKey ? 'GOOGLE_ROUTES_LIVE' : 'TELEMETRY_COMPUTED_FALLBACK',
+      realtimeStreamEndpoint: '/api/events',
+      gpsIngestEndpoint: '/api/shipments/:id/gps-update',
+      checkedAt: new Date().toISOString(),
+    });
+  });
+
+  // 13. POST /api/maps/roads/snap (Server-side Google Roads API proxy using GOOGLE_MAPS_SERVER_API_KEY)
+  app.post('/api/maps/roads/snap', async (req, res) => {
+    const { points = [], interpolate = true } = req.body || {};
+    if (!Array.isArray(points) || points.length === 0) {
+      return res.status(400).json({ error: 'points array is required' });
+    }
+
+    const serverKey = (process.env.GOOGLE_MAPS_SERVER_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '').trim();
+    const hasServerKey = Boolean(serverKey && !serverKey.includes('your_google_maps'));
+    const batch = points.slice(0, 100);
+
+    if (hasServerKey) {
+      try {
+        const pathStr = batch
+          .map((p) => `${p.latitude ?? p.filtered_latitude},${p.longitude ?? p.filtered_longitude}`)
+          .join('|');
+        const url = `https://roads.googleapis.com/v1/snapToRoads?path=${encodeURIComponent(pathStr)}&interpolate=${Boolean(interpolate)}&key=${encodeURIComponent(serverKey)}`;
+        const resp = await fetch(url);
+        if (resp.ok) {
+          const data = await resp.json();
+          const snappedPoints = (data.snappedPoints || []).map((sp, i) => ({
+            original_lat: batch[sp.originalIndex ?? i]?.latitude ?? sp.location.latitude,
+            original_lng: batch[sp.originalIndex ?? i]?.longitude ?? sp.location.longitude,
+            snapped_lat: sp.location.latitude,
+            snapped_lng: sp.location.longitude,
+            place_id: sp.placeId || 'GOOGLE_ROAD_SEGMENT',
+            match_quality: 'GOOGLE_ROADS_CONFIRMED',
+            timestamp: new Date().toISOString(),
+          }));
+          if (snappedPoints.length > 0) {
+            return res.json({ source: 'GOOGLE_ROADS_API', snappedPoints });
+          }
+        }
+      } catch (err) {
+        console.warn('Server Google Roads API fallback:', err.message);
+      }
+    }
+
+    const fallbackPoints = batch.map((p) => {
+      const lat = Number(p.latitude ?? p.filtered_latitude ?? 18.7885);
+      const lng = Number(p.longitude ?? p.filtered_longitude ?? 73.3426);
+      return {
+        original_lat: lat,
+        original_lng: lng,
+        snapped_lat: lat,
+        snapped_lng: lng,
+        place_id: 'CORRIDOR_NH48_EXP',
+        match_quality: 'DEV_CORRIDOR_INTERPOLATED',
+        timestamp: p.timestamp || new Date().toISOString(),
+      };
+    });
+    res.json({ source: 'DEV_CORRIDOR_INTERPOLATED', snappedPoints: fallbackPoints });
+  });
+
+  // 14. POST /api/maps/routes/compute (Server-side Google Routes API v2 proxy with traffic-aware ETA)
+  app.post('/api/maps/routes/compute', async (req, res) => {
+    const {
+      origin = { lat: 18.96, lng: 72.82 },
+      destination = { lat: 18.5679, lng: 73.9143 },
+      speedKmH = 54,
+    } = req.body || {};
+
+    const serverKey = (process.env.GOOGLE_MAPS_SERVER_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '').trim();
+    const hasServerKey = Boolean(serverKey && !serverKey.includes('your_google_maps'));
+
+    if (hasServerKey) {
+      try {
+        const resp = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': serverKey,
+            'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline',
+          },
+          body: JSON.stringify({
+            origin: { location: { latLng: { latitude: origin.lat, longitude: origin.lng } } },
+            destination: { location: { latLng: { latitude: destination.lat, longitude: destination.lng } } },
+            travelMode: 'DRIVE',
+            routingPreference: 'TRAFFIC_AWARE',
+          }),
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          const r = data.routes?.[0];
+          if (r) {
+            const distM = Number(r.distanceMeters || 0);
+            const durSec = parseInt(String(r.duration || '0s').replace(/[^0-9]/g, ''), 10) || 0;
+            const hrs = Math.floor(durSec / 3600);
+            const mins = Math.round((durSec % 3600) / 60);
+            return res.json({
+              source: 'GOOGLE_ROUTES_API_LIVE',
+              distanceMeters: distM,
+              distanceKm: +(distM / 1000).toFixed(1),
+              durationSec: durSec,
+              etaFormatted: hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`,
+              encodedPolyline: r.polyline?.encodedPolyline || null,
+              computedAt: new Date().toISOString(),
+            });
+          }
+        }
+      } catch (err) {
+        console.warn('Server Google Routes API fallback:', err.message);
+      }
+    }
+
+    const distM = haversineM([origin.lat, origin.lng], [destination.lat, destination.lng]);
+    const roadDistKm = +(Math.max(1, (distM / 1000) * 1.18)).toFixed(1);
+    const effSpeed = Math.max(18, Number(speedKmH) || 52);
+    const durSec = Math.round((roadDistKm / effSpeed) * 3600);
+    const hrs = Math.floor(durSec / 3600);
+    const mins = Math.round((durSec % 3600) / 60);
+
+    res.json({
+      source: 'TELEMETRY_COMPUTED_FALLBACK',
+      distanceMeters: Math.round(roadDistKm * 1000),
+      distanceKm: roadDistKm,
+      durationSec: durSec,
+      etaFormatted: hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`,
+      encodedPolyline: null,
+      computedAt: new Date().toISOString(),
+    });
+  });
 }
 

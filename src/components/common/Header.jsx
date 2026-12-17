@@ -13,10 +13,16 @@ import {
   LogOut,
   Building,
   Package,
+  Volume2,
+  VolumeX,
+  BellOff,
+  Cloud,
+  Upload,
 } from 'lucide-react';
 import { useSystemState } from '../../context/SystemStateContext';
+import { LanguageSelector } from './LanguageSelector';
 
-export function Header() {
+export function Header({ onOpenCloudOps }) {
   const {
     currentUser,
     customerProfile,
@@ -30,6 +36,13 @@ export function Header() {
     setSimulationMode,
     triggerSimulatedDisruption,
     simulateGpsTick,
+    alarmMuted,
+    isAlarmRinging,
+    toggleAlarmMute,
+    silenceEmergencyAlarm,
+    triggerTestAlarm,
+    markAllNotificationsRead,
+    setIsImportModalOpen,
   } = useSystemState();
 
   const [isNotifOpen, setIsNotifOpen] = useState(false);
@@ -40,8 +53,7 @@ export function Header() {
   const roleMeta = {
     admin: { name: 'Admin', title: 'System Administrator', avatarBg: 'bg-blue-600', roleBadge: 'Super Admin' },
     customer: { name: customerProfile?.name || 'Praveen', title: 'Customer', avatarBg: 'bg-emerald-600', roleBadge: 'Customer' },
-    worker: { name: 'Rohit Kumar', title: 'Warehouse Worker', avatarBg: 'bg-purple-600', roleBadge: 'Pune Hub' },
-    all: { name: 'Executive Overview', title: 'Tri-Dashboard Synchronized View', avatarBg: 'bg-slate-800', roleBadge: 'All 3 Views' },
+    all: { name: 'Executive Overview', title: 'Platform Synchronized View', avatarBg: 'bg-slate-800', roleBadge: 'All Views' },
   };
 
   const displayName = currentUser?.name || roleMeta[currentRole]?.name || 'Admin';
@@ -110,6 +122,61 @@ export function Header() {
           <span className="text-emerald-500 hidden xl:inline">• All services running</span>
         </div>
 
+        {/* AWS Cloud & DevOps Quick Jump Pill */}
+        {onOpenCloudOps && (
+          <button
+            onClick={onOpenCloudOps}
+            className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors cursor-pointer"
+            title="Open AWS Cloud Computing, ECS Auto-Scaler, CloudWatch Alarms & DevOps CI/CD"
+          >
+            <Cloud className="w-3.5 h-3.5 text-sky-600" />
+            <span>AWS ap-south-1</span>
+          </button>
+        )}
+
+        {/* Real-Time Language Switcher */}
+        <LanguageSelector compact />
+
+        {/* Real-Time CSV/JSON Data Import Trigger */}
+        <button
+          onClick={() => setIsImportModalOpen(true)}
+          className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer"
+          title="Import live CSV/JSON Orders, GPS Telemetry, Backhaul Loads or Alerts"
+        >
+          <Upload className="w-3.5 h-3.5 text-blue-600" />
+          <span>Import Data</span>
+        </button>
+
+        {/* Alarm Sound Toggle / Silence Active Siren */}
+        <button
+          onClick={() => (isAlarmRinging ? silenceEmergencyAlarm() : toggleAlarmMute())}
+          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer ${
+            isAlarmRinging
+              ? 'bg-rose-600 text-white border-rose-700 animate-pulse shadow-xs'
+              : alarmMuted
+              ? 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
+              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+          }`}
+          title={
+            isAlarmRinging
+              ? 'Emergency alarm sounding — Click to silence'
+              : alarmMuted
+              ? 'Alert alarms muted — Click to unmute'
+              : 'Alert alarms enabled — Click to mute'
+          }
+        >
+          {isAlarmRinging ? (
+            <BellOff className="w-3.5 h-3.5 text-white" />
+          ) : alarmMuted ? (
+            <VolumeX className="w-3.5 h-3.5 text-slate-400" />
+          ) : (
+            <Volume2 className="w-3.5 h-3.5 text-emerald-600" />
+          )}
+          <span className="hidden xl:inline">
+            {isAlarmRinging ? 'Silence Alarm' : alarmMuted ? 'Muted' : 'Sound ON'}
+          </span>
+        </button>
+
         {/* Notification Bell */}
         <div className="relative">
           <button
@@ -130,16 +197,29 @@ export function Header() {
             <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-3">
               <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
                 <span className="font-semibold text-sm text-slate-800">Operational Alerts ({notifications.length})</span>
-                <span className="text-xs text-blue-600 cursor-pointer hover:underline">Mark all read</span>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    onClick={triggerTestAlarm}
+                    className="text-[11px] font-semibold text-amber-700 hover:text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded cursor-pointer"
+                  >
+                    Test Alarm
+                  </button>
+                  <button
+                    onClick={markAllNotificationsRead}
+                    className="text-xs text-blue-600 cursor-pointer hover:underline"
+                  >
+                    Mark all read
+                  </button>
+                </div>
               </div>
               <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
                 {notifications.map((n) => (
                   <div key={n.id} className="p-2.5 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors flex gap-2.5 items-start">
-                    <span className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${n.type === 'danger' ? 'bg-red-500' : n.type === 'warning' ? 'bg-amber-500' : n.type === 'success' ? 'bg-emerald-500' : 'bg-blue-500'}`}></span>
+                    <span className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${(n.type === 'danger' || n.type === 'critical') ? 'bg-red-500' : n.type === 'warning' ? 'bg-amber-500' : n.type === 'success' ? 'bg-emerald-500' : 'bg-blue-500'}`}></span>
                     <div className="flex-1 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-slate-800">{n.title}</span>
-                        <span className="text-[10px] text-slate-400">{n.time}</span>
+                        <span className="text-[10px] text-slate-400">{n.time || n.timestamp || 'Just now'}</span>
                       </div>
                       <p className="text-slate-600 mt-0.5 leading-snug">{n.message}</p>
                     </div>
@@ -167,8 +247,6 @@ export function Header() {
                 className={`w-8 h-8 rounded-full ${
                   currentUser?.role === 'customer'
                     ? 'bg-emerald-600'
-                    : currentUser?.role === 'worker'
-                    ? 'bg-purple-600'
                     : 'bg-blue-600'
                 } text-white flex items-center justify-center font-bold text-xs shadow-xs`}
               >
@@ -248,13 +326,13 @@ export function Header() {
                     setIsRoleDropdownOpen(false);
                   }}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-left transition-colors cursor-pointer ${
-                    currentRole === 'worker' ? 'bg-purple-50 text-purple-700 font-semibold border border-purple-200' : 'text-slate-700 hover:bg-slate-50'
+                    currentRole === 'worker' ? 'bg-blue-50 text-blue-700 font-semibold border border-blue-200' : 'text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  <Package className="w-4 h-4 text-purple-600 flex-shrink-0" />
+                  <Package className="w-4 h-4 text-blue-600 flex-shrink-0" />
                   <div>
-                    <div className="font-semibold text-xs">3. Worker Dashboard (Rohit)</div>
-                    <div className="text-[10px] text-slate-500 font-normal">Floorplan, picking queue & barcode scanner</div>
+                    <div className="font-semibold text-xs">3. Distributive Covering (Worker)</div>
+                    <div className="text-[10px] text-slate-500 font-normal">Warehouse ops, QR scan, Cold-Chain & Backhaul</div>
                   </div>
                 </button>
               </div>

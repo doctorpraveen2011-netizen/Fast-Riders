@@ -667,7 +667,7 @@ export function CustomersView() {
               <div className="absolute bottom-3 right-3 z-20 bg-slate-950/90 backdrop-blur-md border border-slate-700 rounded-lg p-2.5 text-white font-mono text-[9px] shadow-xl space-y-1 pointer-events-none">
                 <div className="font-bold text-slate-200">Terminal Vision Overlay</div>
                 <div className="text-slate-300">
-                  Target: {activeCustomer.coordinates[0].toFixed(3)}° N, {activeCustomer.coordinates[1].toFixed(3)}° E
+                  Target: {Number(activeCustomer?.coordinates?.[0] ?? 18.5626).toFixed(3)}° N, {Number(activeCustomer?.coordinates?.[1] ?? 73.9168).toFixed(3)}° E
                 </div>
                 <div className="text-slate-300">Transit: 12 km/h</div>
                 <div className="pt-0.5 flex items-center gap-1 text-emerald-400 font-bold">

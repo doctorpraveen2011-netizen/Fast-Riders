@@ -2,10 +2,33 @@ import React, { useState } from 'react';
 import { useSystemState } from '../../context/SystemStateContext';
 
 export function PriorityDonutChart() {
-  const { priorityDistribution, metrics } = useSystemState();
+  const { priorityDistribution, metrics, recentOrders } = useSystemState();
   const [hoveredTier, setHoveredTier] = useState(null);
 
   const totalOrders = metrics.totalOrders.value;
+
+  // Dynamically blend live recent orders into priority segments for real-time donut responsiveness
+  const liveCounts = (recentOrders || []).reduce((acc, ord) => {
+    const p = String(ord?.priority || '').toUpperCase();
+    if (p.includes('P1')) acc.P1 = (acc.P1 || 0) + 1;
+    else if (p.includes('P2')) acc.P2 = (acc.P2 || 0) + 1;
+    else if (p.includes('P3')) acc.P3 = (acc.P3 || 0) + 1;
+    else acc.P4 = (acc.P4 || 0) + 1;
+    return acc;
+  }, {});
+
+  const dynamicDistribution = React.useMemo(() => {
+    const adjusted = (priorityDistribution || []).map((item) => {
+      const code = String(item.code || '').toUpperCase();
+      const extra = liveCounts[code] || 0;
+      return { ...item, count: (Number(item.count) || 0) + extra };
+    });
+    const sum = adjusted.reduce((s, i) => s + i.count, 0) || 1;
+    return adjusted.map((i) => ({
+      ...i,
+      percentage: Math.round((i.count / sum) * 1000) / 10,
+    }));
+  }, [priorityDistribution, liveCounts.P1, liveCounts.P2, liveCounts.P3, liveCounts.P4]);
 
   // Compute SVG circular segments
   // Circumference for r=40 is 2 * PI * 40 = ~251.327
@@ -13,7 +36,7 @@ export function PriorityDonutChart() {
   const c = 2 * Math.PI * r;
 
   let cumulativeOffset = 0;
-  const segments = priorityDistribution.map((item) => {
+  const segments = dynamicDistribution.map((item) => {
     const strokeLength = (item.percentage / 100) * c;
     const strokeDasharray = `${strokeLength} ${c - strokeLength}`;
     const strokeDashoffset = -cumulativeOffset;
@@ -64,12 +87,12 @@ export function PriorityDonutChart() {
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
             <span className="text-lg font-bold text-slate-900 leading-none">
               {hoveredTier
-                ? priorityDistribution.find((p) => p.code === hoveredTier)?.count
+                ? dynamicDistribution.find((p) => p.code === hoveredTier)?.count
                 : totalOrders.toLocaleString()}
             </span>
             <span className="text-[10px] text-slate-400 font-medium mt-0.5">
               {hoveredTier
-                ? priorityDistribution.find((p) => p.code === hoveredTier)?.label
+                ? dynamicDistribution.find((p) => p.code === hoveredTier)?.label
                 : 'Total Orders'}
             </span>
           </div>
@@ -77,7 +100,7 @@ export function PriorityDonutChart() {
 
         {/* Legend */}
         <div className="space-y-1.5 text-xs flex-1 min-w-[140px]">
-          {priorityDistribution.map((item) => (
+          {dynamicDistribution.map((item) => (
             <div
               key={item.code}
               onMouseEnter={() => setHoveredTier(item.code)}

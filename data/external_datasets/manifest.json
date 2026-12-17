@@ -1,0 +1,42 @@
+[
+  {
+    "name": "kaggle_delhivery_india_logistics",
+    "origin": "Kaggle Delhivery Indian Logistics Dataset (GitHub LFS Mirror)",
+    "url": "https://media.githubusercontent.com/media/Ratnesh-181998/Delhivery-Logistics-Analysis-Dashboard/main/delhivery_data.csv",
+    "filename": "delhivery_data.csv",
+    "bytes": 1507096,
+    "status": "VERIFIED_REAL_DATA"
+  },
+  {
+    "name": "hf_dataco_supplychain",
+    "origin": "HuggingFace harisss/Supplychain (DataCo Smart Supply Chain)",
+    "url": "https://datasets-server.huggingface.co/rows?dataset=harisss%2FSupplychain&config=default&split=train&offset=0&length=100",
+    "filename": "hf_supplychain_rows.json",
+    "bytes": 32995,
+    "status": "VERIFIED_REAL_DATA"
+  },
+  {
+    "name": "hf_cainiao_lade_delivery",
+    "origin": "HuggingFace Cainiao-AI/LaDe (Industry Last-Mile Courier GPS & Task Events)",
+    "url": "https://datasets-server.huggingface.co/rows?dataset=Cainiao-AI%2FLaDe&config=delivery_sh&split=train&offset=0&length=100",
+    "filename": "hf_lade_delivery_rows.json",
+    "bytes": 0,
+    "status": "ERROR: HTTP Error 404: Not Found"
+  },
+  {
+    "name": "cisa_kev_official",
+    "origin": "US CISA Known Exploited Vulnerabilities Official Feed",
+    "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+    "filename": "cisa_kev.json",
+    "bytes": 1980560,
+    "status": "VERIFIED_REAL_DATA"
+  },
+  {
+    "name": "open_meteo_india_corridors",
+    "origin": "Open-Meteo WMO Official Meteorological API",
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=19.0760,18.5204,13.0827,12.9716,17.3850,28.6139,23.0225&longitude=72.8777,73.8567,80.2707,77.5946,78.4867,77.2090,72.5714&current=temperature_2m,relative_humidity_2m,precipitation,rain,wind_speed_10m",
+    "filename": "open_meteo_india_corridors.json",
+    "bytes": 3528,
+    "status": "VERIFIED_REAL_DATA"
+  }
+]

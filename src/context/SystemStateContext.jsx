@@ -1,4 +1,16 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { subscribeRealtimeEvent } from '../services/realtimeEventBus';
+import {
+  unlockAudioContext,
+  subscribeAlarmState,
+  toggleAlarmMuted,
+  stopAllEmergencyAlarms,
+  stopEmergencyAlarm,
+  startEmergencyAlarmLoop,
+  playCriticalAlarm,
+  playWarningAlert,
+  playAlertForSeverity,
+} from '../services/alarmSoundService';
 import {
   INITIAL_METRICS,
   INITIAL_SHIPMENT_DETAILS,
@@ -53,14 +65,14 @@ export function SystemStateProvider({ children }) {
     }
   });
 
-  // Current active persona view: 'admin' (Main Dashboard) | 'customer' (User Dashboard) | 'worker' (Worker Dashboard)
+  // Current active persona view: 'admin' (Main Dashboard) | 'customer' (User Dashboard) | 'worker' (Distributive Covering Worker Dashboard)
   const [currentRole, setCurrentRole] = useState(() => {
     try {
       const saved = localStorage.getItem('distributive_covering_user');
       if (saved) {
         const u = JSON.parse(saved);
         if (u.role === 'customer') return 'customer';
-        if (u.role === 'worker') return 'worker';
+        if (u.role === 'worker' || String(u.role || '').startsWith('warehouse_')) return 'worker';
         return 'admin';
       }
     } catch {}
@@ -256,10 +268,62 @@ export function SystemStateProvider({ children }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
-  // Toast Helper
-  const showToast = (message, type = 'info') => {
+  // Alarm Sound State & Alert Deduplication Refs
+  const [alarmState, setAlarmState] = useState({ muted: false, ringing: false, activeKeys: [] });
+  const seenNotificationIdsRef = useRef(new Set());
+  const seenDisruptionIdsRef = useRef(new Set());
+  const hasBaselineSyncRef = useRef(false);
+
+  useEffect(() => {
+    const unsubscribe = subscribeAlarmState(setAlarmState);
+    return unsubscribe;
+  }, []);
+
+  const toggleAlarmMute = useCallback(() => {
+    const nextMuted = toggleAlarmMuted();
+    setToastMessage({
+      message: nextMuted ? 'Alert alarms muted' : 'Alert alarms enabled with sound',
+      type: 'info',
+      id: Date.now(),
+    });
+    setTimeout(() => setToastMessage(null), 3000);
+    return nextMuted;
+  }, []);
+
+  const silenceEmergencyAlarm = useCallback(() => {
+    stopAllEmergencyAlarms();
+  }, []);
+
+  const triggerTestAlarm = useCallback(() => {
+    unlockAudioContext();
+    playCriticalAlarm({ force: true });
+    setToastMessage({ message: 'Test emergency alarm triggered', type: 'info', id: Date.now() });
+    setTimeout(() => setToastMessage(null), 3000);
+  }, []);
+
+  const markAllNotificationsRead = useCallback(() => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false, read: true })));
+    stopAllEmergencyAlarms();
+    fetch('/api/notifications/read-all', { method: 'POST' }).catch(() => {});
+  }, []);
+
+  const markNotificationRead = useCallback((id) => {
+    if (!id) return;
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, unread: false, read: true } : n)));
+    fetch(`/api/notifications/${encodeURIComponent(id)}/read`, { method: 'POST' }).catch(() => {});
+  }, []);
+
+  // Toast Helper (+ automatic alarm chime on alert toasts)
+  const showToast = (message, type = 'info', { silentAudio = false } = {}) => {
     setToastMessage({ message, type, id: Date.now() });
     setTimeout(() => setToastMessage(null), 4000);
+    if (!silentAudio) {
+      if (type === 'danger' || type === 'error' || type === 'critical') {
+        playCriticalAlarm();
+      } else if (type === 'warning') {
+        playWarningAlert();
+      }
+    }
   };
 
   // Keyboard shortcut for Search (Ctrl+K or Cmd+K)
@@ -277,11 +341,17 @@ export function SystemStateProvider({ children }) {
   // Authoritative Worker Dashboard & Admin Dispatch States
   const [workerDashboardData, setWorkerDashboardData] = useState(null);
   const [adminWorkersList, setAdminWorkersList] = useState([]);
+  const [backhaulData, setBackhaulData] = useState(null);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
   // ==========================================
   // REAL BACKEND REST API DATA FETCHING
   // ==========================================
+  const inFlightFetchRef = useRef(false);
+
   const fetchAllData = useCallback(async () => {
+    if (inFlightFetchRef.current) return;
+    inFlightFetchRef.current = true;
     try {
       setIsFetching(true);
       const [
@@ -298,6 +368,7 @@ export function SystemStateProvider({ children }) {
         feedbackRes,
         workerDashRes,
         adminWorkersRes,
+        backhaulRes,
       ] = await Promise.all([
         fetch('/api/metrics').then((r) => (r.ok ? r.json() : null)).catch(() => null),
         fetch('/api/shipments/TRK-4587').then((r) => (r.ok ? r.json() : null)).catch(() => null),
@@ -312,12 +383,42 @@ export function SystemStateProvider({ children }) {
         fetch('/api/feedback').then((r) => (r.ok ? r.json() : null)).catch(() => null),
         fetch('/api/worker/dashboard').then((r) => (r.ok ? r.json() : null)).catch(() => null),
         fetch('/api/admin/workers').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch('/api/backhaul/overview').then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
+
+      if (backhaulRes) setBackhaulData(backhaulRes);
 
       if (metricsRes) setMetrics(metricsRes);
       if (shipmentRes) setShipmentDetails(shipmentRes);
       if (productsRes) setProducts(productsRes);
-      if (notifsRes) setNotifications(notifsRes);
+      if (notifsRes && Array.isArray(notifsRes)) {
+        const normalizedNotifs = notifsRes.map((n) => {
+          const isUnread = n.unread !== undefined ? Boolean(n.unread) : n.read === false;
+          return {
+            ...n,
+            unread: isUnread,
+            read: !isUnread,
+            time: n.time || n.timestamp || 'Just now',
+            channel: n.channel || 'In-App & Real-Time SSE',
+            recipient: n.recipient || 'Logistics Operations',
+            type: n.type || 'info',
+          };
+        });
+        setNotifications(normalizedNotifs);
+        if (!hasBaselineSyncRef.current) {
+          normalizedNotifs.forEach((n) => n?.id && seenNotificationIdsRef.current.add(n.id));
+        } else {
+          const newNotifs = normalizedNotifs.filter((n) => n?.id && !seenNotificationIdsRef.current.has(n.id));
+          newNotifs.forEach((n) => seenNotificationIdsRef.current.add(n.id));
+          if (newNotifs.length > 0) {
+            const mostSevere =
+              newNotifs.find((n) => ['critical', 'danger', 'emergency', 'error'].includes(String(n.type || '').toLowerCase())) ||
+              newNotifs.find((n) => String(n.type || '').toLowerCase().includes('warn')) ||
+              newNotifs[0];
+            playAlertForSeverity(mostSevere.type || mostSevere.title);
+          }
+        }
+      }
       if (activityRes && Array.isArray(activityRes)) setActivityStream(activityRes);
       if (feedbackRes && Array.isArray(feedbackRes) && feedbackRes.length > 0) setUserFeedbacks(feedbackRes);
       if (workerDashRes) {
@@ -349,7 +450,24 @@ export function SystemStateProvider({ children }) {
         );
       }
       if (inventoryRes) setInventoryAlerts(inventoryRes);
-      if (disruptionsRes) setDisruptions(disruptionsRes);
+      if (disruptionsRes) {
+        setDisruptions(disruptionsRes);
+        if (Array.isArray(disruptionsRes)) {
+          if (!hasBaselineSyncRef.current) {
+            disruptionsRes.forEach((d) => d?.id && seenDisruptionIdsRef.current.add(d.id));
+          } else {
+            const newDis = disruptionsRes.filter((d) => d?.id && !seenDisruptionIdsRef.current.has(d.id));
+            newDis.forEach((d) => seenDisruptionIdsRef.current.add(d.id));
+            if (newDis.length > 0) {
+              const highSev = newDis.find((d) => ['high', 'critical'].includes(String(d.severity || '').toLowerCase()));
+              playAlertForSeverity(highSev ? highSev.severity : 'warning');
+            }
+          }
+        }
+      }
+      if (!hasBaselineSyncRef.current) {
+        hasBaselineSyncRef.current = true;
+      }
       if (tasksRes && !workerDashRes) setWorkerTasks(tasksRes);
       if (mapNodesRes) setMapNodes(mapNodesRes);
 
@@ -359,43 +477,80 @@ export function SystemStateProvider({ children }) {
       console.warn('Backend fetch warning (using local sync fallback):', err);
       setIsBackendConnected(false);
     } finally {
+      inFlightFetchRef.current = false;
       setIsFetching(false);
     }
   }, []);
 
-  // Server-Sent Events (SSE) Real-Time Synchronization Listener
+  // Shared Singleton Server-Sent Events (SSE) Real-Time Synchronization Listener
   useEffect(() => {
-    let eventSource;
-    try {
-      eventSource = new EventSource('/api/events');
-      
-      const handleServerEvent = () => {
-        fetchAllData();
-      };
+    const handleServerEvent = () => {
+      fetchAllData();
+    };
 
-      eventSource.addEventListener('TASK_ASSIGNED', handleServerEvent);
-      eventSource.addEventListener('TASK_STARTED', handleServerEvent);
-      eventSource.addEventListener('PICK_COMPLETED', handleServerEvent);
-      eventSource.addEventListener('PACK_COMPLETED', handleServerEvent);
-      eventSource.addEventListener('PACKAGE_LOADED', handleServerEvent);
-      eventSource.addEventListener('PRODUCT_SCANNED', handleServerEvent);
-      eventSource.addEventListener('WORKER_ISSUE_REPORTED', handleServerEvent);
-      eventSource.addEventListener('TASK_REASSIGNED', handleServerEvent);
-      eventSource.addEventListener('ISSUE_RESOLVED', handleServerEvent);
-      eventSource.onmessage = handleServerEvent;
-    } catch (e) {
-      console.warn('SSE EventSource setup warning:', e);
-    }
+    const unsubscribers = [
+      subscribeRealtimeEvent(
+        [
+          'TASK_ASSIGNED',
+          'TASK_STARTED',
+          'PICK_COMPLETED',
+          'PACK_COMPLETED',
+          'PACKAGE_LOADED',
+          'PRODUCT_SCANNED',
+          'TASK_REASSIGNED',
+          'ISSUE_RESOLVED',
+          'BACKHAUL_ASSIGNED',
+          'CUSTOMER_OTP_VERIFIED',
+          'CUSTOMER_BARCODE_VERIFIED',
+          'LIVE_METRICS_TICK',
+          'TRUSTED_DATASETS_SYNCED',
+          'REALTIME_DATA_IMPORTED',
+        ],
+        handleServerEvent
+      ),
+      subscribeRealtimeEvent('WORKER_ISSUE_REPORTED', () => {
+        playWarningAlert();
+        fetchAllData();
+      }),
+      subscribeRealtimeEvent('TRUCK_HALTED', () => {
+        setIsTruckStopped(true);
+        startEmergencyAlarmLoop('truck-halt');
+        fetchAllData();
+      }),
+      subscribeRealtimeEvent('DRIVER_REPLACED', () => {
+        setIsTruckStopped(false);
+        stopEmergencyAlarm('truck-halt');
+        fetchAllData();
+      }),
+      subscribeRealtimeEvent('DISRUPTION_INJECTED', () => {
+        playCriticalAlarm();
+        fetchAllData();
+      }),
+      subscribeRealtimeEvent('CLOUDWATCH_ALARM_TRIGGERED', () => {
+        startEmergencyAlarmLoop('cloudwatch-alarm');
+        fetchAllData();
+      }),
+      subscribeRealtimeEvent('CLOUDWATCH_ALARM_RESOLVED', () => {
+        stopEmergencyAlarm('cloudwatch-alarm');
+        fetchAllData();
+      }),
+      subscribeRealtimeEvent('GPS_LIVE_UPDATE', (payload) => {
+        const shp = payload?.data?.shipment;
+        if (shp && shp.id === 'TRK-4587') {
+          setShipmentDetails((prev) => ({ ...prev, ...shp }));
+        }
+      }),
+    ];
 
     return () => {
-      if (eventSource) eventSource.close();
+      unsubscribers.forEach((unsub) => unsub());
     };
   }, [fetchAllData]);
 
-  // Initial fetch and auto-polling every 3 seconds
+  // Initial fetch and auto-polling every 12 seconds (SSE handles instant real-time pushes)
   useEffect(() => {
     fetchAllData();
-    const interval = setInterval(fetchAllData, 3000);
+    const interval = setInterval(fetchAllData, 12000);
     return () => clearInterval(interval);
   }, [fetchAllData]);
 
@@ -805,7 +960,12 @@ export function SystemStateProvider({ children }) {
       if (res.ok) {
         const data = await res.json();
         setCurrentUser(data.user);
-        const mappedRole = data.user.role === 'customer' ? 'customer' : data.user.role === 'worker' ? 'worker' : 'admin';
+        const mappedRole =
+          data.user.role === 'customer'
+            ? 'customer'
+            : data.user.role === 'worker' || String(data.user.role || '').startsWith('warehouse_')
+            ? 'worker'
+            : 'admin';
         setCurrentRole(mappedRole);
         try {
           localStorage.setItem('distributive_covering_user', JSON.stringify(data.user));
@@ -842,15 +1002,21 @@ export function SystemStateProvider({ children }) {
           badge: 'Premium Customer',
           customerId: 'CUST-4018',
         };
-      } else if (cleanId === 'worker' || cleanId === 'rohit') {
+      } else if (cleanId === 'worker' || cleanId === 'rohit' || cleanId === 'supervisor' || cleanId === 'manager') {
+        const whRole =
+          cleanId === 'manager'
+            ? 'warehouse_manager'
+            : cleanId === 'supervisor'
+            ? 'warehouse_supervisor'
+            : 'warehouse_worker';
         fallbackUser = {
-          userId: 'worker',
-          name: 'Rohit Kumar',
+          userId: cleanId,
+          name: cleanId === 'manager' ? 'Vikram Deshmukh' : cleanId === 'supervisor' ? 'Priya Nair' : 'Rohit Kumar',
           role: 'worker',
-          dashboardType: 'Worker Dashboard (Warehouse Operations)',
-          email: 'rohit@warehouse.io',
-          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-          badge: 'Pune Hub Dock 1',
+          warehouseRole: whRole,
+          dashboardType: 'Distributive Covering — Worker Dashboard',
+          email: `${cleanId}@distributive.io`,
+          badge: whRole.replace('_', ' '),
           workerId: 'WRK-102',
         };
       }
@@ -864,6 +1030,7 @@ export function SystemStateProvider({ children }) {
         showToast(`Signed in as ${fallbackUser.name}`, 'success');
         return { success: true, user: fallbackUser };
       }
+      return { success: false, error: 'User ID not recognized. Use "admin", "praveen", "worker", "supervisor", or "manager".' };
       return { success: false, error: 'User ID not recognized. Use "admin", "priya", or "worker".' };
     }
   };
@@ -952,7 +1119,10 @@ export function SystemStateProvider({ children }) {
       ...prev,
       routeProgress: Math.min(100, prev.routeProgress + 10),
       lastUpdate: 'Just now (GPS Live)',
-      coordinates: { lat: prev.coordinates.lat + 0.005, lng: prev.coordinates.lng + 0.003 },
+      coordinates: {
+        lat: (Number.isFinite(Number(prev.coordinates?.lat)) && prev.coordinates?.lat != null ? Number(prev.coordinates.lat) : 18.7885) + 0.005,
+        lng: (Number.isFinite(Number(prev.coordinates?.lng)) && prev.coordinates?.lng != null ? Number(prev.coordinates.lng) : 73.3426) + 0.003,
+      },
     }));
     showToast('GPS Telemetry tick simulated', 'info');
   };
@@ -1114,6 +1284,7 @@ export function SystemStateProvider({ children }) {
 
     // Authoritative local state update
     setIsTruckStopped(false);
+    stopEmergencyAlarm('truck-halt');
     setShipmentDetails((prev) => ({
       ...prev,
       driver: toDriver.name,
@@ -1159,6 +1330,9 @@ export function SystemStateProvider({ children }) {
     reason = 'Emergency Breakdown / Driver Fatigue (Vehicle Stopped)',
     location = 'Khopoli Ghat (NH-48 KM 74)'
   ) => {
+    unlockAudioContext();
+    startEmergencyAlarmLoop('truck-halt');
+
     try {
       await fetch('/api/shipments/TRK-4587/emergency-halt', {
         method: 'POST',
@@ -1184,7 +1358,9 @@ export function SystemStateProvider({ children }) {
       type: 'emergency',
     });
 
-    showToast('🚨 CRITICAL: Truck TRK-4587 is STOPPED on NH-48! Driver replacement required immediately.', 'warning');
+    showToast('🚨 CRITICAL: Truck TRK-4587 is STOPPED on NH-48! Driver replacement required immediately.', 'warning', {
+      silentAudio: true,
+    });
     fetchAllData();
   };
 
@@ -1261,6 +1437,13 @@ export function SystemStateProvider({ children }) {
     setIsSearchOpen,
     toastMessage,
     showToast,
+    alarmMuted: alarmState.muted,
+    isAlarmRinging: alarmState.ringing,
+    toggleAlarmMute,
+    silenceEmergencyAlarm,
+    triggerTestAlarm,
+    markAllNotificationsRead,
+    markNotificationRead,
     placeOrder,
     updateTaskStatus,
     advanceNextTask,
@@ -1269,6 +1452,49 @@ export function SystemStateProvider({ children }) {
     triggerSimulatedDisruption,
     simulateGpsTick,
     fetchAllData,
+    backhaulData,
+    isImportModalOpen,
+    setIsImportModalOpen,
+    assignBackhaulLoad: async (opportunityId) => {
+      try {
+        const res = await fetch('/api/backhaul/assign', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ opportunityId, assignedBy: currentUser?.name || 'Admin Controller' }),
+        });
+        const d = await res.json();
+        if (res.ok && d.success) {
+          showToast(d.message, 'success');
+          fetchAllData();
+          return d;
+        }
+        showToast(d.error || 'Failed to assign backhaul load', 'warning');
+        return d;
+      } catch (e) {
+        showToast('Network error assigning backhaul load', 'warning');
+        return { success: false };
+      }
+    },
+    importRealtimeData: async (payload) => {
+      try {
+        const res = await fetch('/api/realtime/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const d = await res.json();
+        if (res.ok && d.success) {
+          showToast(d.message, 'success');
+          fetchAllData();
+          return d;
+        }
+        showToast(d.error || 'Import failed', 'warning');
+        return d;
+      } catch (e) {
+        showToast('Network error importing realtime dataset', 'warning');
+        return { success: false };
+      }
+    },
   };
 
   return <SystemStateContext.Provider value={value}>{children}</SystemStateContext.Provider>;

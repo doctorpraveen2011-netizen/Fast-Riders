@@ -7,13 +7,45 @@ let googleMapsPromise = null;
 let googleMapsStatus = 'UNINITIALIZED'; // 'UNINITIALIZED' | 'LOADING' | 'READY' | 'CONFIG_REQUIRED' | 'AUTH_FAILED'
 let authErrorMessage = '';
 
-export function getGoogleMapsStatus() {
-  const browserKey =
-    (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_GOOGLE_MAPS_API_KEY) ||
+export function getConfiguredBrowserKey(providedKey = '') {
+  const savedKey =
+    typeof window !== 'undefined' ? window.localStorage?.getItem('disruptioniq_google_maps_api_key') || '' : '';
+  const envVite =
+    typeof import.meta !== 'undefined' && import.meta.env && (import.meta.env.VITE_GOOGLE_MAPS_API_KEY || import.meta.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY);
+  const candidate =
+    providedKey ||
+    envVite ||
     (typeof window !== 'undefined' && window.__GOOGLE_MAPS_API_KEY__) ||
+    savedKey ||
     '';
+  const trimmed = String(candidate || '').trim();
+  if (!trimmed || trimmed.includes('your_google_maps')) return '';
+  return trimmed;
+}
 
-  if (!browserKey || browserKey.trim() === '' || browserKey.includes('your_google_maps')) {
+export async function fetchServerMapsConfig() {
+  if (typeof window === 'undefined' || typeof fetch === 'undefined') {
+    return { browserKeyAvailable: false, serverKeyAvailable: false };
+  }
+  try {
+    const res = await fetch('/api/maps/config');
+    if (res.ok) {
+      const cfg = await res.json();
+      if (cfg.browserKey && !window.__GOOGLE_MAPS_API_KEY__) {
+        window.__GOOGLE_MAPS_API_KEY__ = cfg.browserKey;
+      }
+      return cfg;
+    }
+  } catch {
+    // Graceful fallback if offline
+  }
+  return { browserKeyAvailable: false, serverKeyAvailable: false };
+}
+
+export function getGoogleMapsStatus() {
+  const browserKey = getConfiguredBrowserKey();
+
+  if (!browserKey) {
     return {
       status: 'CONFIG_REQUIRED',
       apiKey: '',
@@ -48,13 +80,9 @@ export function loadGoogleMapsAPI(providedKey = '') {
 
   if (googleMapsPromise) return googleMapsPromise;
 
-  const key =
-    providedKey ||
-    (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_GOOGLE_MAPS_API_KEY) ||
-    window.__GOOGLE_MAPS_API_KEY__ ||
-    '';
+  const key = getConfiguredBrowserKey(providedKey);
 
-  if (!key || key.trim() === '' || key.includes('your_google_maps')) {
+  if (!key) {
     googleMapsStatus = 'CONFIG_REQUIRED';
     return Promise.reject(new Error('GOOGLE_MAPS_CONFIG_REQUIRED'));
   }

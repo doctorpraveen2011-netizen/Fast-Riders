@@ -18,7 +18,6 @@ import {
 import { useSystemState } from '../../context/SystemStateContext';
 import { AdminDashboard } from '../admin/AdminDashboard';
 import { CustomerDashboard } from '../customer/CustomerDashboard';
-import { WorkerDashboard } from '../worker/WorkerDashboard';
 
 export function TriDashboardView() {
   const {
@@ -172,7 +171,7 @@ export function TriDashboardView() {
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Tri-Dashboard Overview (All 3 Connected)</span>
+            <span>Dual Dashboard Overview (Connected)</span>
           </button>
 
           <button
@@ -197,18 +196,6 @@ export function TriDashboardView() {
           >
             <User className="w-3.5 h-3.5" />
             <span>2. Customer Portal View</span>
-          </button>
-
-          <button
-            onClick={() => setViewMode('worker')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-              viewMode === 'worker'
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-            }`}
-          >
-            <Package className="w-3.5 h-3.5" />
-            <span>3. Worker Fulfillment View</span>
           </button>
         </div>
       </div>
@@ -265,30 +252,6 @@ export function TriDashboardView() {
             </div>
             <CustomerDashboard />
           </div>
-
-          {/* ===================================================== */}
-          {/* SECTION 3: WAREHOUSE WORKER OPERATIONS (ROHIT KUMAR)  */}
-          {/* ===================================================== */}
-          <div className="bg-slate-50/50 rounded-2xl border-2 border-purple-200/80 p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-purple-100">
-              <div className="flex items-center gap-2.5">
-                <span className="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-purple-600 text-white shadow-2xs">
-                  3. Warehouse Worker Operations (Rohit Kumar)
-                </span>
-                <span className="text-xs text-slate-500 font-medium hidden sm:inline">
-                  Real-Time Picking & Packing Task Queue, 2D Floorplan Navigation, Dock Verification & Barcode Scanning
-                </span>
-              </div>
-              <button
-                onClick={() => setViewMode('worker')}
-                className="text-xs text-purple-600 hover:text-purple-800 font-semibold flex items-center gap-1 cursor-pointer"
-              >
-                <span>Expand Worker Operations</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <WorkerDashboard />
-          </div>
         </div>
       ) : (
         /* ===================================================== */
@@ -303,13 +266,12 @@ export function TriDashboardView() {
               onClick={() => setViewMode('tri')}
               className="px-3 py-1 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-lg border border-slate-300 shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
             >
-              <span>&larr; Return to Tri-Dashboard Overview</span>
+              <span>&larr; Return to Overview</span>
             </button>
           </div>
 
           {viewMode === 'admin' && <AdminDashboard />}
           {viewMode === 'customer' && <CustomerDashboard />}
-          {viewMode === 'worker' && <WorkerDashboard />}
         </div>
       )}
     </div>

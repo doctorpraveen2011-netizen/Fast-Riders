@@ -1,0 +1,74 @@
+name: Distributive Covering DevSecOps CI/CD
+
+on:
+  push:
+    branches: [ main, staging ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  code-quality-and-tests:
+    name: Build, Lint, Node & Pytest Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+      - run: node test_action_detection.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r ml_service/requirements.txt pytest httpx
+      - run: pytest ml_service/test_ml_service.py -v
+
+  sast-and-security-scans:
+    name: SAST, Dependency & Container Vulnerability Scan
+    runs-on: ubuntu-latest
+    needs: code-quality-and-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bandit Python Security Scan
+        run: |
+          pip install bandit
+          bandit -r ml_service/ -ll
+      - name: Semgrep SAST Scan
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: p/security-audit
+      - name: Build Docker Image
+        run: docker build -t distributive-covering:${{ github.sha }} .
+      - name: Trivy Container Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: distributive-covering:${{ github.sha }}
+          severity: 'CRITICAL,HIGH'
+          exit-code: '0'
+
+  staging-deployment:
+    name: Deploy to Staging (ap-south-1)
+    runs-on: ubuntu-latest
+    needs: sast-and-security-scans
+    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main'
+    environment: staging
+    steps:
+      - run: echo "Deploying verified container to staging environment (AWS ECS/EKS)."
+
+  production-deployment:
+    name: Production Approval & Rollout
+    runs-on: ubuntu-latest
+    needs: staging-deployment
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    steps:
+      - run: echo "Requires manual environment approval in GitHub Environments before production rollout."

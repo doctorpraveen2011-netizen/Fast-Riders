@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { subscribeRealtimeEvent } from '../../services/realtimeEventBus';
 import {
   Layers,
   ZoomIn,
@@ -41,10 +42,28 @@ import {
   AlertOctagon,
   UserCheck,
   Zap,
+  Volume2,
+  VolumeX,
+  BellOff,
+  Ambulance,
+  Hospital,
+  PhoneCall,
 } from 'lucide-react';
 import { useSystemState } from '../../context/SystemStateContext';
+import {
+  CORRIDOR_HOSPITALS,
+  findNearestHospitals,
+} from '../../services/hospitalEmergencyService';
+import {
+  unlockAudioContext,
+  subscribeAlarmState,
+  toggleAlarmMuted,
+  startEmergencyAlarmLoop,
+  stopEmergencyAlarm,
+  playAlertForSeverity,
+} from '../../services/alarmSoundService';
 import { SYNTHETIC_SHIPMENTS } from '../../services/syntheticShipments';
-import { loadGoogleMapsAPI, getGoogleMapsStatus } from '../../services/googleMapsService';
+import { loadGoogleMapsAPI, getGoogleMapsStatus, fetchServerMapsConfig } from '../../services/googleMapsService';
 import { preprocessGPSTrajectory } from '../../services/gpsProcessingService';
 import { snapPointsToRoads } from '../../services/googleRoadsService';
 import { extractTrajectoryFeatures } from '../../services/trajectoryFeatureService';
@@ -100,6 +119,7 @@ export function GoogleMapsActionTracker({
 
   const mapElementRef = useRef(null);
   const leafletMapRef = useRef(null);
+  const leafletTileLayerRef = useRef(null);
   const googleMapRef = useRef(null);
   const googleMarkersRef = useRef([]);
   const googlePolylinesRef = useRef([]);
@@ -107,6 +127,8 @@ export function GoogleMapsActionTracker({
   // Google Maps Status & Configuration State
   const [mapEngine, setMapEngine] = useState('google'); // 'google' | 'leaflet'
   const [googleStatus, setGoogleStatus] = useState(getGoogleMapsStatus());
+  const [serverMapsConfig, setServerMapsConfig] = useState(null);
+  const [liveRouteMetrics, setLiveRouteMetrics] = useState(null);
   const [mapLayerType, setMapLayerType] = useState('roadmap'); // 'roadmap' | 'satellite' | 'hybrid' | 'terrain'
 
   // Visibility Toggles
@@ -118,7 +140,7 @@ export function GoogleMapsActionTracker({
   // Playback & Animation Scrubber
   const [currentStep, setCurrentStep] = useState(effectiveIsTruckStopped ? 5 : 6); // Default to incident index (5) or relief resumed (6)
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isLiveGpsStreaming, setIsLiveGpsStreaming] = useState(false);
+  const [isLiveGpsStreaming, setIsLiveGpsStreaming] = useState(true);
   const playbackTimerRef = useRef(null);
 
   // Processed Pipeline Data
@@ -129,6 +151,15 @@ export function GoogleMapsActionTracker({
   const [showModelPerformanceDrawer, setShowModelPerformanceDrawer] = useState(false);
   const [showTerminalStream, setShowTerminalStream] = useState(false);
   const [showEventInspector, setShowEventInspector] = useState(false);
+  const [alarmState, setAlarmState] = useState({ muted: false, ringing: false, activeKeys: [] });
+  const [showHospitalsLayer, setShowHospitalsLayer] = useState(true);
+  const [activeAccidentAlert, setActiveAccidentAlert] = useState(null);
+  const [triggeringHospitalSos, setTriggeringHospitalSos] = useState(false);
+  const prevStoppedRef = useRef(effectiveIsTruckStopped);
+
+  useEffect(() => {
+    return subscribeAlarmState(setAlarmState);
+  }, []);
 
   // Helper to append real event log to the Terminal Stream
   const appendTerminalLog = useCallback((stage, message, level = 'info') => {
@@ -143,18 +174,27 @@ export function GoogleMapsActionTracker({
   useEffect(() => {
     if (effectiveIsTruckStopped) {
       setCurrentStep(5);
+      if (!prevStoppedRef.current) {
+        startEmergencyAlarmLoop('truck-halt');
+      }
       appendTerminalLog(
         'INCIDENT_TRIGGER',
         `🚨 REAL-TIME INCIDENT: Vehicle #${vehicleId} STOPPED on NH-48 Khopoli Ghat (0 km/h). Immediate driver replacement required!`,
         'danger'
       );
-    } else if (isReliefDriverActive) {
-      appendTerminalLog(
-        'DRIVER_HANDOVER',
-        `✓ Relief driver ${currentDriverName} verified. Vehicle #${vehicleId} custody transferred and transit resumed.`,
-        'info'
-      );
+    } else {
+      if (prevStoppedRef.current) {
+        stopEmergencyAlarm('truck-halt');
+      }
+      if (isReliefDriverActive) {
+        appendTerminalLog(
+          'DRIVER_HANDOVER',
+          `✓ Relief driver ${currentDriverName} verified. Vehicle #${vehicleId} custody transferred and transit resumed.`,
+          'info'
+        );
+      }
     }
+    prevStoppedRef.current = effectiveIsTruckStopped;
   }, [effectiveIsTruckStopped, isReliefDriverActive, vehicleId, currentDriverName, appendTerminalLog]);
 
   // Live GPS Telemetry Stream Interval (3s Tick Simulation)
@@ -172,11 +212,23 @@ export function GoogleMapsActionTracker({
           const nextPt = BASE_TRAJECTORY_POINTS[next];
           appendTerminalLog(
             'GPS_UPDATE',
-            `Telemetry ping: ${nextPt.label} (${nextPt.latitude.toFixed(4)}, ${nextPt.longitude.toFixed(4)}) • Speed: ${nextPt.speed} km/h`
+            `Telemetry ping: ${nextPt.label} (${Number(nextPt?.latitude ?? 18.7885).toFixed(4)}, ${Number(nextPt?.longitude ?? 73.3426).toFixed(4)}) • Speed: ${nextPt?.speed ?? 0} km/h`
           );
 
-          // Backend synchronization
-          fetch(`/api/shipments/${vehicleId}/telemetry-tick`, { method: 'POST' }).catch(() => null);
+          // Real-time GPS & telemetry synchronization via Backend API
+          fetch(`/api/shipments/${vehicleId}/gps-update`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              lat: nextPt?.latitude,
+              lng: nextPt?.longitude,
+              speed: nextPt?.speed,
+              heading: nextPt?.heading,
+              currentWaypoint: nextPt?.label,
+              accuracy: nextPt?.horizontal_accuracy,
+              source: 'REALTIME_ACTION_TRACKER',
+            }),
+          }).catch(() => null);
           return next;
         });
       }, 3000);
@@ -185,6 +237,57 @@ export function GoogleMapsActionTracker({
       if (interval) clearInterval(interval);
     };
   }, [isLiveGpsStreaming, effectiveIsTruckStopped, vehicleId, appendTerminalLog]);
+
+  // Listen to live backend GPS_LIVE_UPDATE & DRIVER_ACCIDENT_HOSPITAL_ALERT events
+  useEffect(() => {
+    return subscribeRealtimeEvent(['GPS_LIVE_UPDATE', 'DRIVER_ACCIDENT_HOSPITAL_ALERT'], (payload, _raw, evName) => {
+      if (evName === 'DRIVER_ACCIDENT_HOSPITAL_ALERT' && payload?.data?.alert) {
+        const al = payload.data.alert;
+        if (al.status === 'RESOLVED') {
+          setActiveAccidentAlert(null);
+          stopEmergencyAlarm('hospital-accident-sos');
+        } else {
+          setActiveAccidentAlert(al);
+        }
+        return;
+      }
+      const shp = payload?.data?.shipment;
+      if (shp?.coordinates) {
+        appendTerminalLog(
+          'SSE_GPS_SYNC',
+          `Live API GPS fix: ${Number(shp.coordinates.lat).toFixed(4)}, ${Number(shp.coordinates.lng).toFixed(4)} • Speed: ${shp.speedKmH ?? 0} km/h`
+        );
+      }
+    });
+  }, [appendTerminalLog]);
+
+  // Load any active accident hospital alerts on mount
+  useEffect(() => {
+    fetch('/api/emergency/accident-alerts')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const open = (d?.alerts || []).find((a) => a.status !== 'RESOLVED');
+        if (open) setActiveAccidentAlert(open);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const pt = BASE_TRAJECTORY_POINTS[currentStep] || BASE_TRAJECTORY_POINTS[0];
+    if (!pt) return;
+    fetch('/api/maps/routes/compute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        origin: { lat: pt.latitude, lng: pt.longitude },
+        destination: { lat: 18.5679, lng: 73.9143 },
+        speedKmH: effectiveIsTruckStopped ? 0 : pt.speed || 50,
+      }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setLiveRouteMetrics(d))
+      .catch(() => {});
+  }, [currentStep, effectiveIsTruckStopped]);
 
   // 1. Run Complete Trajectory Pipeline (GPS Preprocessing -> Features -> Isolation Forest -> XGBoost -> SHAP)
   useEffect(() => {
@@ -254,25 +357,28 @@ export function GoogleMapsActionTracker({
     const curEv = events.find((e) => e.stepIndex === currentStep);
     if (curEv) {
       appendTerminalLog('ANOMALY_DETECTION', `Isolation Forest flagged candidate: ${curEv.anomaly.anomaly_type} (score: ${curEv.anomaly.anomaly_score})`);
-      appendTerminalLog('XGBOOST_CLASSIFIED', `XGBoost classified ${curEv.action.predicted_class} (confidence: ${(curEv.action.class_probability * 100).toFixed(1)}%)`, curEv.action.severity === 'HIGH' ? 'danger' : 'warning');
+      appendTerminalLog('XGBOOST_CLASSIFIED', `XGBoost classified ${curEv.action.predicted_class} (confidence: ${(Number(curEv?.action?.class_probability ?? 0.9) * 100).toFixed(1)}%)`, curEv.action.severity === 'HIGH' ? 'danger' : 'warning');
       appendTerminalLog('SHAP_GENERATED', `TreeSHAP calculated top attribution: [${curEv.shap.top_contributing_features[0]?.feature}] (${curEv.shap.top_contributing_features[0]?.val})`);
       appendTerminalLog('SEVERITY_ENGINE', `Operational Severity: ${curEv.action.severity} | Cargo Risk: ${curEv.action.cargo_disturbance_risk}`);
     }
   }, [currentStep, effectiveIsTruckStopped, isReliefDriverActive, vehicleId, shipmentId, appendTerminalLog]);
 
-  // 2. Initialize Google Maps JavaScript API (or gracefully fallback to Leaflet)
+  // 2. Initialize Google Maps JavaScript API (using Vite/Next/.env/localStorage key, else Google Tiles + Live API)
   useEffect(() => {
     let isCancelled = false;
 
-    loadGoogleMapsAPI()
+    fetchServerMapsConfig()
+      .then((cfg) => {
+        if (!isCancelled) setServerMapsConfig(cfg);
+        return loadGoogleMapsAPI(cfg?.browserKey || '');
+      })
       .then((googleMaps) => {
         if (isCancelled || !mapElementRef.current) return;
         setMapEngine('google');
         setGoogleStatus({ status: 'READY', message: 'Google Maps JavaScript API loaded successfully.' });
 
-        // Instantiate Google Map
         const center = { lat: 18.7885, lng: 73.3426 };
-        const gMap = new googleMaps.Map(mapElementRef.current, {
+        const gMap = googleMapRef.current || new googleMaps.Map(mapElementRef.current, {
           center,
           zoom: 10,
           mapTypeId: mapLayerType,
@@ -284,14 +390,15 @@ export function GoogleMapsActionTracker({
             { featureType: 'transit', stylers: [{ visibility: 'simplified' }] },
           ],
         });
+        gMap.setMapTypeId(mapLayerType);
         googleMapRef.current = gMap;
         appendTerminalLog('GOOGLE_MAPS_API', 'Google Maps JavaScript API instantiated on canvas.');
       })
-      .catch((err) => {
+      .catch(() => {
         if (isCancelled) return;
         setMapEngine('leaflet');
         setGoogleStatus(getGoogleMapsStatus());
-        appendTerminalLog('MAP_ADVISORY', 'Google Maps API key not active. Activated interactive Leaflet GIS baseline.');
+        appendTerminalLog('MAP_ADVISORY', 'Interactive Google Maps Tiles + Live Telematics API active.');
       });
 
     return () => {
@@ -299,9 +406,139 @@ export function GoogleMapsActionTracker({
     };
   }, [mapLayerType, appendTerminalLog]);
 
-  // 3. Fallback Leaflet Map Initializer when Google Maps Key is missing
+  // 2b. Render Live Overlays onto Native Google Maps JS API whenever active
+  useEffect(() => {
+    const gMap = googleMapRef.current;
+    const gMaps = typeof window !== 'undefined' ? window.google?.maps : null;
+    if (mapEngine !== 'google' || !gMap || !gMaps || processedTrajectory.length === 0) return;
+
+    googleMarkersRef.current.forEach((m) => m.setMap(null));
+    googlePolylinesRef.current.forEach((p) => p.setMap(null));
+    googleMarkersRef.current = [];
+    googlePolylinesRef.current = [];
+
+    if (showPlannedRoute) {
+      const poly = new gMaps.Polyline({
+        path: BASE_TRAJECTORY_POINTS.map((p) => ({ lat: p.latitude, lng: p.longitude })),
+        strokeColor: '#3b82f6',
+        strokeOpacity: 0.65,
+        strokeWeight: 4,
+      });
+      poly.setMap(gMap);
+      googlePolylinesRef.current.push(poly);
+    }
+
+    if (showActualRoute) {
+      const actualPath = processedTrajectory
+        .slice(0, currentStep + 1)
+        .map((p) => ({ lat: p.filtered_latitude, lng: p.filtered_longitude }));
+      const actualPoly = new gMaps.Polyline({
+        path: actualPath,
+        strokeColor: '#10b981',
+        strokeOpacity: 0.95,
+        strokeWeight: 4.5,
+      });
+      actualPoly.setMap(gMap);
+      googlePolylinesRef.current.push(actualPoly);
+    }
+
+    if (showAnomalyEvents) {
+      detectedEvents.forEach((ev) => {
+        const isHigh = ev.action.severity === 'HIGH' || ev.action.severity === 'CRITICAL';
+        const marker = new gMaps.Marker({
+          position: { lat: ev.coords[0], lng: ev.coords[1] },
+          map: gMap,
+          title: `${ev.action.predicted_class} — ${ev.label}`,
+          icon: {
+            path: gMaps.SymbolPath.CIRCLE,
+            scale: ev.stepIndex === currentStep ? 9 : 6,
+            fillColor: isHigh ? '#ef4444' : ev.action.severity === 'MEDIUM' ? '#f59e0b' : '#3b82f6',
+            fillOpacity: 0.9,
+            strokeColor: '#ffffff',
+            strokeWeight: 2,
+          },
+        });
+        marker.addListener('click', () => {
+          setActiveSelectedEvent(ev);
+          appendTerminalLog('INSPECTOR_OPEN', `Selected event: ${ev.action.predicted_class} at ${ev.label}`);
+        });
+        googleMarkersRef.current.push(marker);
+      });
+    }
+
+    const curPt = processedTrajectory[currentStep] || processedTrajectory[0];
+    if (showHospitalsLayer) {
+      CORRIDOR_HOSPITALS.forEach((hosp) => {
+        const isAlertedTarget = activeAccidentAlert?.primaryHospital?.id === hosp.id;
+        const hMarker = new gMaps.Marker({
+          position: { lat: hosp.lat, lng: hosp.lng },
+          map: gMap,
+          title: `${hosp.name} (${hosp.traumaLevel}) • Desk: ${hosp.emergencyDesk}`,
+          icon: {
+            path: gMaps.SymbolPath.CIRCLE,
+            scale: isAlertedTarget ? 10 : 7,
+            fillColor: isAlertedTarget ? '#dc2626' : '#16a34a',
+            fillOpacity: 1,
+            strokeColor: '#ffffff',
+            strokeWeight: 2,
+          },
+          label: {
+            text: '+',
+            color: '#ffffff',
+            fontWeight: 'bold',
+            fontSize: '11px',
+          },
+        });
+        googleMarkersRef.current.push(hMarker);
+      });
+    }
+
+    if (activeAccidentAlert?.primaryHospital && activeAccidentAlert?.coordinates) {
+      const hosp = activeAccidentAlert.primaryHospital;
+      const crash = activeAccidentAlert.coordinates;
+      const dispatchPoly = new gMaps.Polyline({
+        path: [
+          { lat: hosp.lat, lng: hosp.lng },
+          { lat: crash.lat, lng: crash.lng },
+        ],
+        strokeColor: '#dc2626',
+        strokeOpacity: 0.9,
+        strokeWeight: 4,
+      });
+      dispatchPoly.setMap(gMap);
+      googlePolylinesRef.current.push(dispatchPoly);
+    }
+
+    if (curPt) {
+      const truckMarker = new gMaps.Marker({
+        position: { lat: curPt.filtered_latitude, lng: curPt.filtered_longitude },
+        map: gMap,
+        title: `Truck #${vehicleId} (${effectiveIsTruckStopped ? 'HALTED 0 km/h' : `${curPt.speed_kmh} km/h`})`,
+        icon: {
+          path: gMaps.SymbolPath.FORWARD_CLOSED_ARROW,
+          scale: 6,
+          fillColor: activeAccidentAlert || effectiveIsTruckStopped ? '#dc2626' : isReliefDriverActive ? '#059669' : '#2563eb',
+          fillOpacity: 1,
+          strokeColor: '#ffffff',
+          strokeWeight: 2,
+          rotation: curPt.heading_deg || 90,
+        },
+      });
+      googleMarkersRef.current.push(truckMarker);
+      gMap.panTo({ lat: curPt.filtered_latitude, lng: curPt.filtered_longitude });
+    }
+  }, [mapEngine, processedTrajectory, currentStep, showPlannedRoute, showActualRoute, showAnomalyEvents, showHospitalsLayer, activeAccidentAlert, effectiveIsTruckStopped, isReliefDriverActive, detectedEvents, vehicleId, appendTerminalLog]);
+
+  // 3. Interactive Google Maps Tile Engine (Fallback when Maps JS browser key is not configured)
   useEffect(() => {
     if (mapEngine !== 'leaflet' || !mapElementRef.current) return;
+
+    const TILE_URLS = {
+      roadmap: 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+      satellite: 'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+      hybrid: 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+      terrain: 'https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}',
+    };
 
     if (!leafletMapRef.current) {
       const map = L.map(mapElementRef.current, {
@@ -310,22 +547,18 @@ export function GoogleMapsActionTracker({
         zoomControl: false,
       });
 
-      const TILE_URLS = {
-        roadmap: 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
-        satellite: 'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
-        hybrid: 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
-        terrain: 'https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}',
-      };
-
-      L.tileLayer(TILE_URLS[mapLayerType] || TILE_URLS.roadmap, {
+      const tileLayer = L.tileLayer(TILE_URLS[mapLayerType] || TILE_URLS.roadmap, {
         maxZoom: 18,
         attribution: '© Google Maps Telematics Data',
       }).addTo(map);
 
+      leafletTileLayerRef.current = tileLayer;
       leafletMapRef.current = map;
       setTimeout(() => {
         try { map.invalidateSize(); } catch {}
       }, 150);
+    } else if (leafletTileLayerRef.current) {
+      leafletTileLayerRef.current.setUrl(TILE_URLS[mapLayerType] || TILE_URLS.roadmap);
     }
 
     // Render Routes on Leaflet
@@ -380,6 +613,45 @@ export function GoogleMapsActionTracker({
             appendTerminalLog('INSPECTOR_OPEN', `Selected event: ${ev.action.predicted_class} at ${ev.label}`);
           });
         });
+      }
+
+      // Trauma Hospital Corridor Pins & Active Ambulance Dispatch Line
+      if (showHospitalsLayer) {
+        CORRIDOR_HOSPITALS.forEach((hosp) => {
+          const isAlerted = activeAccidentAlert?.primaryHospital?.id === hosp.id;
+          const hospHtml = `
+            <div style="display:flex;align-items:center;justify-content:center;width:${isAlerted ? 30 : 24}px;height:${isAlerted ? 30 : 24}px;border-radius:50%;background:${isAlerted ? '#dc2626' : '#16a34a'};border:2px solid #ffffff;color:#ffffff;font-weight:900;font-size:${isAlerted ? 16 : 13}px;box-shadow:0 2px 8px rgba(0,0,0,0.35);">+</div>
+          `;
+          const hIcon = L.divIcon({
+            className: 'custom-hospital-pin',
+            html: hospHtml,
+            iconSize: [isAlerted ? 30 : 24, isAlerted ? 30 : 24],
+            iconAnchor: [isAlerted ? 15 : 12, isAlerted ? 15 : 12],
+          });
+          L.marker([hosp.lat, hosp.lng], { icon: hIcon })
+            .addTo(map)
+            .bindPopup(
+              `<div style="font-family:system-ui,sans-serif;font-size:11px;min-width:190px;">
+                <b style="color:${isAlerted ? '#b91c1c' : '#15803d'};">${isAlerted ? '🏥 ALERTED TRAUMA CENTER' : '🏥 Corridor Hospital'}</b><br/>
+                <strong>${hosp.name}</strong><br/>
+                ${hosp.city} • ${hosp.traumaLevel}<br/>
+                ER Desk: <b>${hosp.emergencyDesk}</b><br/>
+                Ambulances: ${hosp.ambulancesAvailable} | ICU Beds: ${hosp.icuBedsFree}
+              </div>`
+            );
+        });
+      }
+
+      if (activeAccidentAlert?.primaryHospital && activeAccidentAlert?.coordinates) {
+        const hosp = activeAccidentAlert.primaryHospital;
+        const crash = activeAccidentAlert.coordinates;
+        L.polyline(
+          [
+            [hosp.lat, hosp.lng],
+            [crash.lat, crash.lng],
+          ],
+          { color: '#dc2626', weight: 4, dashArray: '8, 6', opacity: 0.95 }
+        ).addTo(map);
       }
 
       // Live Truck Marker
@@ -457,7 +729,7 @@ export function GoogleMapsActionTracker({
         }
       }
     }
-  }, [mapEngine, processedTrajectory, currentStep, showPlannedRoute, showActualRoute, showAnomalyEvents, effectiveIsTruckStopped, isReliefDriverActive, detectedEvents, mapLayerType, currentDriverName, onOpenDriverTransfer, systemState, vehicleId, shipmentId, appendTerminalLog]);
+  }, [mapEngine, processedTrajectory, currentStep, showPlannedRoute, showActualRoute, showAnomalyEvents, showHospitalsLayer, activeAccidentAlert, effectiveIsTruckStopped, isReliefDriverActive, detectedEvents, mapLayerType, currentDriverName, onOpenDriverTransfer, systemState, vehicleId, shipmentId, appendTerminalLog]);
 
   // Responsive Auto-Resize Observer for GIS Canvas
   useEffect(() => {
@@ -476,6 +748,8 @@ export function GoogleMapsActionTracker({
 
   // Handlers for Live Demo Incident & Replacement
   const handleEmergencyHalt = () => {
+    unlockAudioContext();
+    startEmergencyAlarmLoop('truck-halt');
     if (onEmergencyHalt) {
       onEmergencyHalt();
     } else if (systemState?.emergencyHaltTruck) {
@@ -484,7 +758,108 @@ export function GoogleMapsActionTracker({
         'Khopoli Ghat (NH-48 KM 74)'
       );
     }
-    appendTerminalLog('EMERGENCY_HALT', `Emergency halt triggered at Khopoli Ghat! Speed: 0 km/h. Driver inactive.`, 'danger');
+    appendTerminalLog('EMERGENCY_HALT', `Emergency halt triggered at Khopoli Ghat! Alarm sounding (0 km/h).`, 'danger');
+  };
+
+  // Trigger Driver Accident SOS -> Automatic Nearest Hospital EMS Alert
+  const handleTriggerAccidentHospitalAlert = async () => {
+    unlockAudioContext();
+    startEmergencyAlarmLoop('hospital-accident-sos');
+    setTriggeringHospitalSos(true);
+    const curPt = processedTrajectory[currentStep] || BASE_TRAJECTORY_POINTS[currentStep] || BASE_TRAJECTORY_POINTS[4];
+    const lat = Number(curPt?.filtered_latitude ?? curPt?.latitude ?? 18.7885);
+    const lng = Number(curPt?.filtered_longitude ?? curPt?.longitude ?? 73.3426);
+    const locLabel = curPt?.label || BASE_TRAJECTORY_POINTS[currentStep]?.label || 'NH-48 Corridor';
+    const speedBefore = Number(curPt?.speed_kmh ?? curPt?.speed ?? 68) || 68;
+
+    try {
+      const controller = new AbortController();
+      const tId = setTimeout(() => controller.abort(), 5000);
+      try {
+        const res = await fetch('/api/emergency/accident-alert', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            vehicleId,
+            shipmentId,
+            driverName: currentDriverName,
+            lat,
+            lng,
+            locationLabel: locLabel,
+            impactGForce: 4.8,
+            speedBeforeKmH: speedBefore,
+            reason: 'Driver Accident Impact Detected — Immediate Trauma & Ambulance Dispatch',
+          }),
+        });
+        if (res.ok) {
+          const d = await res.json();
+          setActiveAccidentAlert(d.alert);
+          setShowHospitalsLayer(true);
+          appendTerminalLog(
+            'HOSPITAL_EMS_ALERT',
+            `ACCIDENT SOS! Alerted ${d.alert.primaryHospital.name} (${d.alert.primaryHospital.distanceKm} km, Ambulance ETA ${d.alert.primaryHospital.ambulanceEtaMins}m) • Dispatch ID: ${d.alert.ambulanceDispatchId}`,
+            'danger'
+          );
+          systemState?.showToast?.(
+            `Hospital Alerted: ${d.alert.primaryHospital.name} (${d.alert.primaryHospital.distanceKm} km • ETA ${d.alert.primaryHospital.ambulanceEtaMins}m)`,
+            'danger',
+            { silentAudio: true }
+          );
+          systemState?.fetchAllData?.();
+          setTriggeringHospitalSos(false);
+          return;
+        }
+      } finally {
+        clearTimeout(tId);
+      }
+    } catch {}
+
+    // Offline client calculation fallback
+    try {
+      const nearest = findNearestHospitals(lat, lng, 2);
+      const fallbackAlert = {
+        id: `EMS-ACC-${Date.now().toString().slice(-6)}`,
+        vehicleId,
+        driverName: currentDriverName,
+        coordinates: { lat, lng },
+        locationLabel: locLabel,
+        status: 'HOSPITAL_ALERTED',
+        primaryHospital: nearest[0],
+        backupHospital: nearest[1] || nearest[0],
+        ambulanceDispatchId: `AMB-108-${Math.floor(1000 + Math.random() * 9000)}`,
+      };
+      setActiveAccidentAlert(fallbackAlert);
+      setShowHospitalsLayer(true);
+      appendTerminalLog(
+        'HOSPITAL_EMS_ALERT',
+        `ACCIDENT SOS! Alerted ${nearest[0].name} (${nearest[0].distanceKm} km away).`,
+        'danger'
+      );
+    } finally {
+      setTriggeringHospitalSos(false);
+    }
+  };
+
+  const handleUpdateAccidentStatus = async (status, escalateToBackup = false) => {
+    if (!activeAccidentAlert) return;
+    if (status === 'RESOLVED') {
+      stopEmergencyAlarm('hospital-accident-sos');
+    }
+    try {
+      const res = await fetch(`/api/emergency/accident-alert/${activeAccidentAlert.id}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, escalateToBackup }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        setActiveAccidentAlert(status === 'RESOLVED' ? null : d.alert);
+        appendTerminalLog('EMS_UPDATE', `Accident alert ${activeAccidentAlert.id} -> ${status}`);
+        return;
+      }
+    } catch {}
+    if (status === 'RESOLVED') setActiveAccidentAlert(null);
   };
 
   const handleOpenDriverTransfer = () => {
@@ -534,6 +909,15 @@ export function GoogleMapsActionTracker({
     return () => clearInterval(playbackTimerRef.current);
   }, [isPlaying]);
 
+  // Audible alert chime when user actively runs step playback onto an anomaly checkpoint
+  useEffect(() => {
+    if (!isPlaying || effectiveIsTruckStopped) return;
+    const matchedEv = detectedEvents.find((ev) => ev.stepIndex === currentStep);
+    if (matchedEv && matchedEv.action?.predicted_class && matchedEv.action.predicted_class !== 'NORMAL_DRIVING') {
+      playAlertForSeverity(matchedEv.action.severity || 'MEDIUM');
+    }
+  }, [currentStep, isPlaying, effectiveIsTruckStopped, detectedEvents]);
+
   // Current active step object
   const activePoint = processedTrajectory[currentStep] || processedTrajectory[0] || {};
   const currentSpeed = effectiveIsTruckStopped ? 0 : activePoint.speed_kmh || 0;
@@ -554,6 +938,9 @@ export function GoogleMapsActionTracker({
               <span className="hidden sm:inline-block px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200">
                 XGBoost + SHAP
               </span>
+              <span className="hidden md:inline-block px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                {mapEngine === 'google' ? 'Google JS API' : 'Google Tiles + Live API'}
+              </span>
             </div>
             <div className="flex items-center gap-2 text-[10px] text-slate-500">
               <span>TRK: <strong className="text-slate-800">#{vehicleId}</strong></span>
@@ -561,6 +948,14 @@ export function GoogleMapsActionTracker({
               <span>Driver: <strong className={isReliefDriverActive ? 'text-emerald-700' : effectiveIsTruckStopped ? 'text-rose-700' : 'text-slate-800'}>{currentDriverName}</strong></span>
               <span>•</span>
               <span>Speed: <strong className="font-mono text-slate-900">{currentSpeed} km/h</strong></span>
+              {liveRouteMetrics && (
+                <>
+                  <span className="hidden xl:inline">•</span>
+                  <span className="hidden xl:inline text-blue-700 font-semibold">
+                    ETA {liveRouteMetrics.etaFormatted} ({liveRouteMetrics.distanceKm} km)
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -626,6 +1021,17 @@ export function GoogleMapsActionTracker({
             <span className="hidden lg:inline">{isLiveGpsStreaming ? 'Streaming' : 'Stream'}</span>
           </button>
 
+          {/* Driver Accident SOS -> Nearest Hospital Emergency Alert Button */}
+          <button
+            onClick={handleTriggerAccidentHospitalAlert}
+            disabled={triggeringHospitalSos}
+            className="px-2.5 py-1 rounded-lg font-bold text-[10px] flex items-center gap-1 transition-all shadow-2xs cursor-pointer bg-red-700 hover:bg-red-800 text-white border border-red-900/30 disabled:opacity-60"
+            title="Report driver accident & dispatch alert to nearest trauma hospital on Google Map"
+          >
+            <Ambulance className="w-3 h-3" />
+            <span>{activeAccidentAlert ? 'Hospital Alerted' : 'Accident SOS'}</span>
+          </button>
+
           {/* Emergency Halt Incident Button */}
           <button
             onClick={handleEmergencyHalt}
@@ -637,6 +1043,43 @@ export function GoogleMapsActionTracker({
           >
             <AlertTriangle className="w-3 h-3" />
             <span>{effectiveIsTruckStopped ? 'HALTED (0 km/h)' : 'Halt Vehicle'}</span>
+          </button>
+
+          {/* Alarm Sound Toggle / Silence Button */}
+          <button
+            onClick={() => {
+              if (alarmState.ringing) {
+                stopEmergencyAlarm('truck-halt');
+              } else {
+                unlockAudioContext();
+                toggleAlarmMuted();
+              }
+            }}
+            className={`px-2 py-1 rounded-lg font-bold text-[10px] flex items-center gap-1 transition-all border cursor-pointer ${
+              alarmState.ringing
+                ? 'bg-rose-600 text-white border-rose-700 animate-pulse shadow-2xs'
+                : alarmState.muted
+                ? 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+            title={
+              alarmState.ringing
+                ? 'Emergency alarm ringing — Click to silence'
+                : alarmState.muted
+                ? 'Alert alarm sound muted — Click to enable'
+                : 'Alert alarm sound active — Click to mute'
+            }
+          >
+            {alarmState.ringing ? (
+              <BellOff className="w-3 h-3 text-white" />
+            ) : alarmState.muted ? (
+              <VolumeX className="w-3 h-3 text-slate-400" />
+            ) : (
+              <Volume2 className="w-3 h-3 text-emerald-600" />
+            )}
+            <span className="hidden xl:inline">
+              {alarmState.ringing ? 'Silence' : alarmState.muted ? 'Muted' : 'Alarm ON'}
+            </span>
           </button>
 
           {/* Direct Replace Driver Shortcut when stopped */}
@@ -681,6 +1124,16 @@ export function GoogleMapsActionTracker({
               </div>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
+              {alarmState.ringing && (
+                <button
+                  onClick={() => stopEmergencyAlarm('truck-halt')}
+                  className="px-2 py-0.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-[10px] rounded transition-all flex items-center gap-1 cursor-pointer"
+                  title="Silence active emergency siren"
+                >
+                  <BellOff className="w-3 h-3" />
+                  <span>Silence Alarm</span>
+                </button>
+              )}
               <button
                 onClick={handleOpenDriverTransfer}
                 className="px-2.5 py-0.5 bg-white hover:bg-rose-50 text-rose-700 font-extrabold text-[10px] rounded shadow-2xs transition-all flex items-center gap-1 cursor-pointer"
@@ -706,6 +1159,67 @@ export function GoogleMapsActionTracker({
               <span className="font-bold">✓ Relief Driver Active: {currentDriverName} (Transit Resumed 38 km/h)</span>
             </div>
             <span className="px-1.5 py-0.2 rounded bg-emerald-800 text-[9px] font-mono">NORMAL</span>
+          </div>
+        )}
+
+        {/* Driver Accident -> Nearest Hospital Trauma Dispatch Overlay */}
+        {activeAccidentAlert && (
+          <div className="absolute bottom-14 left-2 right-2 z-20 bg-white/97 border-2 border-red-600 rounded-xl p-3 shadow-2xl text-slate-900 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-lg bg-red-600 text-white flex items-center justify-center shrink-0 animate-pulse">
+                <Ambulance className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-extrabold text-red-700 text-xs">
+                    DRIVER ACCIDENT SOS — NEAREST HOSPITAL ALERTED
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-mono text-[10px] font-bold">
+                    {activeAccidentAlert.status}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-mono text-[10px]">
+                    {activeAccidentAlert.ambulanceDispatchId}
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-700 mt-0.5">
+                  Hospital: <strong className="text-slate-900">{activeAccidentAlert.primaryHospital?.name}</strong> •{' '}
+                  <span className="font-mono font-bold text-red-700">
+                    {activeAccidentAlert.primaryHospital?.distanceKm} km away (ETA {activeAccidentAlert.primaryHospital?.ambulanceEtaMins} mins)
+                  </span>{' '}
+                  • ER Desk: <strong>{activeAccidentAlert.primaryHospital?.emergencyDesk}</strong>
+                </div>
+                <div className="text-[10px] text-slate-500 mt-0.5">
+                  Crash GPS: {activeAccidentAlert.coordinates?.lat?.toFixed(4)}, {activeAccidentAlert.coordinates?.lng?.toFixed(4)} ({activeAccidentAlert.locationLabel}) • Driver: {activeAccidentAlert.driverName}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button
+                onClick={() => handleUpdateAccidentStatus('AMBULANCE_EN_ROUTE')}
+                className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg text-[10px] cursor-pointer"
+              >
+                Confirm Ambulance En Route
+              </button>
+              <button
+                onClick={() => handleUpdateAccidentStatus('HOSPITAL_ESCALATED', true)}
+                className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold rounded-lg text-[10px] cursor-pointer"
+              >
+                Alert Backup Hospital ({activeAccidentAlert.backupHospital?.distanceKm}km)
+              </button>
+              <button
+                onClick={() => stopEmergencyAlarm('hospital-accident-sos')}
+                className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-[10px] cursor-pointer"
+              >
+                Silence Siren
+              </button>
+              <button
+                onClick={() => handleUpdateAccidentStatus('RESOLVED')}
+                className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[10px] cursor-pointer"
+              >
+                Resolve SOS
+              </button>
+            </div>
           </div>
         )}
 
@@ -739,6 +1253,14 @@ export function GoogleMapsActionTracker({
               }`}
             >
               <span>Anomaly Events ({detectedEvents.length})</span>
+            </button>
+            <button
+              onClick={() => setShowHospitalsLayer(!showHospitalsLayer)}
+              className={`px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 transition-all ${
+                showHospitalsLayer ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'text-slate-400'
+              }`}
+            >
+              <span>Trauma Hospitals ({CORRIDOR_HOSPITALS.length})</span>
             </button>
             {activeSelectedEvent && (
               <button
@@ -872,7 +1394,7 @@ export function GoogleMapsActionTracker({
                     Severity: {activeSelectedEvent.action.severity}
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-blue-50 text-blue-700 border border-blue-200">
-                    Confidence: {(activeSelectedEvent.action.class_probability * 100).toFixed(1)}%
+                    Confidence: {(Number(activeSelectedEvent?.action?.class_probability ?? 0.9) * 100).toFixed(1)}%
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500">

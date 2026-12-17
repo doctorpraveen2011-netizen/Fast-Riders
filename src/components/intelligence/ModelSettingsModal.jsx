@@ -81,14 +81,22 @@ export function ModelSettingsModal({ isOpen, onClose }) {
 
   if (!isOpen) return null;
 
-  const currentProvider = providers.find((p) => p.provider === activeTab) || {
+  const currentProvider = providers.find((p) => p.provider === activeTab || p.id === activeTab) || {
     provider: activeTab,
     is_active: true,
     model_name: PROVIDER_METADATA[activeTab]?.models[0] || 'default',
     api_key: '',
     temperature: 0.35,
     top_p: 0.95,
+    top_k: 40,
     max_tokens: 2048,
+    presence_penalty: 0.0,
+    frequency_penalty: 0.0,
+    rag_top_k: 5,
+    memory_top_k: 6,
+    similarity_threshold: 0.75,
+    persona: 'principal_architect',
+    detail_level: 'comprehensive',
   };
 
   const handleUpdateField = (field, val) => {
@@ -129,7 +137,11 @@ export function ModelSettingsModal({ isOpen, onClose }) {
   const handleTestHealth = async () => {
     setTestingHealth(true);
     try {
-      const res = await fetch(`/api/ai/providers/${activeTab}/health`, { method: 'POST' });
+      const res = await fetch(`/api/ai/providers/${activeTab}/health`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apiKey: currentProvider.api_key || '' }),
+      });
       if (res.ok) {
         const result = await res.json();
         setHealthStatus((prev) => ({
@@ -355,13 +367,127 @@ export function ModelSettingsModal({ isOpen, onClose }) {
                 <input
                   type="range"
                   min="256"
-                  max="4096"
+                  max="8192"
                   step="256"
                   value={currentProvider.max_tokens || 2048}
                   onChange={(e) => handleUpdateField('max_tokens', parseInt(e.target.value, 10))}
                   className="w-full accent-blue-600 cursor-pointer"
                 />
-                <span className="text-[10px] text-slate-400 mt-1 block">Upper bound generation limit</span>
+                <span className="text-[10px] text-slate-400 mt-1 block">Upper bound (up to 8,192 tokens)</span>
+              </div>
+
+              {/* Top-K */}
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-slate-700">Top-K Sampling</span>
+                  <span className="text-xs font-mono font-bold text-blue-600">{currentProvider.top_k ?? 40}</span>
+                </div>
+                <input
+                  type="range"
+                  min="1"
+                  max="100"
+                  step="1"
+                  value={currentProvider.top_k ?? 40}
+                  onChange={(e) => handleUpdateField('top_k', parseInt(e.target.value, 10))}
+                  className="w-full accent-blue-600 cursor-pointer"
+                />
+                <span className="text-[10px] text-slate-400 mt-1 block">Candidate token pool breadth</span>
+              </div>
+
+              {/* Presence Penalty */}
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-slate-700">Presence Penalty</span>
+                  <span className="text-xs font-mono font-bold text-blue-600">
+                    {Number(currentProvider.presence_penalty ?? 0).toFixed(1)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="-2"
+                  max="2"
+                  step="0.1"
+                  value={currentProvider.presence_penalty ?? 0}
+                  onChange={(e) => handleUpdateField('presence_penalty', parseFloat(e.target.value))}
+                  className="w-full accent-blue-600 cursor-pointer"
+                />
+                <span className="text-[10px] text-slate-400 mt-1 block">Topic diversity incentive</span>
+              </div>
+
+              {/* Frequency Penalty */}
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-slate-700">Frequency Penalty</span>
+                  <span className="text-xs font-mono font-bold text-blue-600">
+                    {Number(currentProvider.frequency_penalty ?? 0).toFixed(1)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="-2"
+                  max="2"
+                  step="0.1"
+                  value={currentProvider.frequency_penalty ?? 0}
+                  onChange={(e) => handleUpdateField('frequency_penalty', parseFloat(e.target.value))}
+                  className="w-full accent-blue-600 cursor-pointer"
+                />
+                <span className="text-[10px] text-slate-400 mt-1 block">Reduces repetitive phrasing</span>
+              </div>
+
+              {/* RAG Top-K Chunks */}
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-slate-700">RAG Retrieval Count</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600">{currentProvider.rag_top_k ?? 5} chunks</span>
+                </div>
+                <input
+                  type="range"
+                  min="2"
+                  max="20"
+                  step="1"
+                  value={currentProvider.rag_top_k ?? 5}
+                  onChange={(e) => handleUpdateField('rag_top_k', parseInt(e.target.value, 10))}
+                  className="w-full accent-emerald-600 cursor-pointer"
+                />
+                <span className="text-[10px] text-slate-400 mt-1 block">SOP chunks injected per turn</span>
+              </div>
+
+              {/* Memory Recall Depth */}
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-slate-700">Memory Recall Count</span>
+                  <span className="text-xs font-mono font-bold text-indigo-600">{currentProvider.memory_top_k ?? 6} items</span>
+                </div>
+                <input
+                  type="range"
+                  min="2"
+                  max="15"
+                  step="1"
+                  value={currentProvider.memory_top_k ?? 6}
+                  onChange={(e) => handleUpdateField('memory_top_k', parseInt(e.target.value, 10))}
+                  className="w-full accent-indigo-600 cursor-pointer"
+                />
+                <span className="text-[10px] text-slate-400 mt-1 block">7-Tier cross-session context</span>
+              </div>
+
+              {/* Similarity Threshold */}
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-slate-700">RAG Similarity Cutoff</span>
+                  <span className="text-xs font-mono font-bold text-blue-600">
+                    {Number(currentProvider.similarity_threshold ?? 0.75).toFixed(2)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0.3"
+                  max="0.95"
+                  step="0.05"
+                  value={currentProvider.similarity_threshold ?? 0.75}
+                  onChange={(e) => handleUpdateField('similarity_threshold', parseFloat(e.target.value))}
+                  className="w-full accent-blue-600 cursor-pointer"
+                />
+                <span className="text-[10px] text-slate-400 mt-1 block">Strictness of document grounding</span>
               </div>
             </div>
           </div>

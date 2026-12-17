@@ -1,0 +1,66 @@
+{
+  "activeOtps": {
+    "#ORD-TEST": {
+      "code": "329266",
+      "orderId": "#ORD-TEST",
+      "trackingId": "TRK-4587",
+      "contact": "+91 99123 55678",
+      "channel": "SMS",
+      "createdAt": "2026-12-17T10:02:29.035Z",
+      "expiresAt": "2026-12-17T10:07:29.035Z",
+      "attempts": 1,
+      "verified": true,
+      "mode": "SIMULATED_DEMO_GATEWAY",
+      "externalDispatchStatus": "SIMULATED_LOCAL_DISPATCH",
+      "verifiedAt": "2026-12-17T10:02:29.087Z"
+    }
+  },
+  "otpAuditLogs": [
+    {
+      "id": "OTP-49118",
+      "orderId": "#ORD-TEST",
+      "trackingId": "TRK-4587",
+      "action": "OTP_VERIFIED_DELIVERY_CONFIRMED",
+      "channel": "SMS",
+      "mode": "SIMULATED_DEMO_GATEWAY",
+      "status": "VERIFIED",
+      "timestamp": "2026-12-17T10:02:29.087Z"
+    },
+    {
+      "id": "OTP-49035",
+      "orderId": "#ORD-TEST",
+      "trackingId": "TRK-4587",
+      "action": "OTP_GENERATED",
+      "channel": "SMS",
+      "mode": "SIMULATED_DEMO_GATEWAY",
+      "status": "SIMULATED_LOCAL_DISPATCH",
+      "timestamp": "2026-12-17T10:02:29.035Z"
+    }
+  ],
+  "barcodeScanHistory": [
+    {
+      "id": "CSCN-49137",
+      "barcode": "FAKE-999999",
+      "scanMode": "MANUAL_ENTRY",
+      "status": "UNRECOGNIZED_BARCODE",
+      "matchedOrderId": null,
+      "matchedSku": null,
+      "matchedProduct": "Unknown Item",
+      "matchedTrackingId": null,
+      "verificationSource": "NO_LEDGER_MATCH",
+      "verifiedAt": "2026-12-17T10:02:29.137Z"
+    },
+    {
+      "id": "CSCN-49128",
+      "barcode": "SKU-005",
+      "scanMode": "CAMERA_LIVE",
+      "status": "VERIFIED_AUTHENTIC_SEAL",
+      "matchedOrderId": "#ORD-TEST",
+      "matchedSku": "SKU-005",
+      "matchedProduct": "Laptop 15\" Pro",
+      "matchedTrackingId": "TRK-4587",
+      "verificationSource": "AUTHORITATIVE_LOCAL_LEDGER",
+      "verifiedAt": "2026-12-17T10:02:29.127Z"
+    }
+  ]
+}

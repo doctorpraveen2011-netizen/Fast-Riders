@@ -21,11 +21,18 @@ import {
   Key,
   Check,
   RotateCcw,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useSystemState } from '../../context/SystemStateContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { useVoiceAssistant } from '../../hooks/useVoiceAssistant';
 
 export function CustomerAIChatWidget({ onNavigateTab }) {
   const { recentOrders, showToast, customerProfile } = useSystemState();
+  const { language } = useLanguage();
 
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -39,6 +46,29 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
     role: 'Customer Care Executive (Main Platform)',
     status: 'Online',
   });
+
+  const {
+    isListening,
+    speechError,
+    isSpeaking,
+    autoSpeak,
+    setAutoSpeak,
+    startListening,
+    stopListening,
+    speakText,
+    stopSpeaking,
+  } = useVoiceAssistant({
+    onTranscript: (txt, isFinal) => {
+      if (isFinal) setInputText((prev) => (prev ? `${prev.trim()} ${txt}` : txt));
+      else setInputText(txt);
+    },
+  });
+
+  useEffect(() => {
+    if (language && language !== 'en') {
+      setSelectedLanguage(language);
+    }
+  }, [language]);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const [showApiKey, setShowApiKey] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
@@ -51,8 +81,14 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
       if (saved) return JSON.parse(saved);
     } catch {}
     return {
+      provider: 'gemini',
+      model: 'gemini-1.5-flash',
       temperature: 0.35,
       topP: 0.95,
+      topK: 40,
+      maxTokens: 2048,
+      presencePenalty: 0.0,
+      frequencyPenalty: 0.0,
       persona: 'concierge', // 'concierge' | 'technical' | 'friendly' | 'concise'
       detailLevel: 'medium', // 'short' | 'medium' | 'detailed'
       groundTruthEnforced: true,
@@ -60,6 +96,8 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
       preferredLanguage: 'auto',
     };
   });
+  const [apiTestStatus, setApiTestStatus] = useState(null);
+  const [testingApi, setTestingApi] = useState(false);
 
   const messagesContainerRef = useRef(null);
 
@@ -139,8 +177,14 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
   // Reset to Recommended Defaults
   const handleResetSettings = () => {
     const defaults = {
+      provider: 'gemini',
+      model: 'gemini-1.5-flash',
       temperature: 0.35,
       topP: 0.95,
+      topK: 40,
+      maxTokens: 2048,
+      presencePenalty: 0.0,
+      frequencyPenalty: 0.0,
       persona: 'concierge',
       detailLevel: 'medium',
       groundTruthEnforced: true,
@@ -150,6 +194,43 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
     setLlmSettings(defaults);
     localStorage.setItem('disruptioniq_llm_settings', JSON.stringify(defaults));
     showToast('Reset LLM parameters to default recommended values.', 'info');
+  };
+
+  const handleTestLiveApi = async () => {
+    setTestingApi(true);
+    try {
+      const res = await fetch('/api/support/test-connection', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: llmSettings.provider || 'gemini', apiKey: llmSettings.customApiKey }),
+      });
+      if (res.ok) setApiTestStatus(await res.json());
+    } finally {
+      setTestingApi(false);
+    }
+  };
+
+  const handleDownloadChatReport = (format) => {
+    window.open(`/api/support/chat/report?format=${format}&orderId=${encodeURIComponent(selectedOrderId)}`, '_blank');
+    showToast?.(`Downloading ${format.toUpperCase()} conversation report...`, 'success');
+  };
+
+  const handleSyncChatReportToAdmin = async () => {
+    try {
+      const res = await fetch('/api/support/chat/sync-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: selectedOrderId,
+          customerName: customerProfile?.name || 'Praveen',
+          generatedBy: 'User Chatbot Portal',
+        }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        showToast?.(`Conversation report ${d.report?.reportId} synced to Admin Dashboard Reports!`, 'success');
+      }
+    } catch {}
   };
 
   // Send message to LLM / Executive
@@ -176,6 +257,10 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
         const data = await res.json();
         if (data.messages) {
           setMessages(data.messages);
+          const lastMsg = data.messages[data.messages.length - 1];
+          if (autoSpeak && lastMsg && lastMsg.sender !== 'user') {
+            speakText(lastMsg.text || lastMsg.content || '');
+          }
         } else {
           fetchChat();
         }
@@ -264,7 +349,7 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
                   <span>
                     {isExecutiveTakeover
                       ? `Executive: ${activeExecutive.name} (Active)`
-                      : `ChatGPT Mode • Temp: ${llmSettings.temperature.toFixed(2)}`}
+                      : `ChatGPT Mode • Temp: ${Number(llmSettings?.temperature ?? 0.35).toFixed(2)}`}
                   </span>
                 </div>
               </div>
@@ -316,7 +401,7 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-200">Temperature (Creativity & Variety)</span>
                   <span className="font-mono font-bold text-blue-400 text-sm">
-                    {llmSettings.temperature.toFixed(2)}
+                    {Number(llmSettings?.temperature ?? 0.35).toFixed(2)}
                   </span>
                 </div>
                 <input
@@ -345,7 +430,7 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-200">Top-P (Nucleus Vocabulary)</span>
                   <span className="font-mono font-bold text-purple-400 text-sm">
-                    {llmSettings.topP.toFixed(2)}
+                    {Number(llmSettings?.topP ?? 0.95).toFixed(2)}
                   </span>
                 </div>
                 <input
@@ -366,7 +451,88 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
                 </div>
               </div>
 
-              {/* 3. AI Persona Selection */}
+              {/* 3. Live Provider, Model & Expanded Parameters */}
+              <div className="space-y-2 bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-300 block mb-1">Live Provider</label>
+                    <select
+                      value={llmSettings.provider || 'gemini'}
+                      onChange={(e) => {
+                        const prov = e.target.value;
+                        const defaultModels = {
+                          gemini: 'gemini-1.5-flash',
+                          openai: 'gpt-4o-mini',
+                          anthropic: 'claude-3-5-sonnet',
+                          deepseek: 'deepseek-chat',
+                          local_engine: 'local-adaptive-v2',
+                        };
+                        setLlmSettings({ ...llmSettings, provider: prov, model: defaultModels[prov] || 'gemini-1.5-flash' });
+                      }}
+                      className="w-full p-1.5 bg-slate-900 border border-slate-700 rounded-lg text-[11px] text-white"
+                    >
+                      <option value="gemini">Google Gemini</option>
+                      <option value="openai">OpenAI GPT</option>
+                      <option value="anthropic">Anthropic Claude</option>
+                      <option value="deepseek">DeepSeek V3/R1</option>
+                      <option value="local_engine">Local Adaptive</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-300 block mb-1">Top-K ({llmSettings.topK ?? 40})</label>
+                    <input
+                      type="range"
+                      min="1"
+                      max="100"
+                      step="1"
+                      value={llmSettings.topK ?? 40}
+                      onChange={(e) => setLlmSettings({ ...llmSettings, topK: parseInt(e.target.value, 10) })}
+                      className="w-full accent-cyan-400 cursor-pointer mt-1.5"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  <div>
+                    <label className="text-[10px] text-slate-300 block">Max Tok: {llmSettings.maxTokens ?? 2048}</label>
+                    <input
+                      type="range"
+                      min="256"
+                      max="8192"
+                      step="256"
+                      value={llmSettings.maxTokens ?? 2048}
+                      onChange={(e) => setLlmSettings({ ...llmSettings, maxTokens: parseInt(e.target.value, 10) })}
+                      className="w-full accent-emerald-400 cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-slate-300 block">Pres: {Number(llmSettings.presencePenalty ?? 0).toFixed(1)}</label>
+                    <input
+                      type="range"
+                      min="-2"
+                      max="2"
+                      step="0.1"
+                      value={llmSettings.presencePenalty ?? 0}
+                      onChange={(e) => setLlmSettings({ ...llmSettings, presencePenalty: parseFloat(e.target.value) })}
+                      className="w-full accent-amber-400 cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-slate-300 block">Freq: {Number(llmSettings.frequencyPenalty ?? 0).toFixed(1)}</label>
+                    <input
+                      type="range"
+                      min="-2"
+                      max="2"
+                      step="0.1"
+                      value={llmSettings.frequencyPenalty ?? 0}
+                      onChange={(e) => setLlmSettings({ ...llmSettings, frequencyPenalty: parseFloat(e.target.value) })}
+                      className="w-full accent-amber-400 cursor-pointer"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 4. AI Persona Selection */}
               <div className="space-y-1.5 bg-slate-800/80 p-3 rounded-xl border border-slate-700">
                 <label className="font-bold text-slate-200 block">AI Persona Tone & Style</label>
                 <select
@@ -431,6 +597,21 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
                   >
                     {showApiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleTestLiveApi}
+                    disabled={testingApi}
+                    className="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-[10px] font-bold cursor-pointer"
+                  >
+                    {testingApi ? 'Testing Live Key...' : 'Test Live API Key'}
+                  </button>
+                  {apiTestStatus && (
+                    <span className={`text-[10px] font-mono ${apiTestStatus.success ? 'text-emerald-400' : 'text-amber-300'}`}>
+                      {apiTestStatus.message}
+                    </span>
+                  )}
                 </div>
                 <p className="text-[10px] text-slate-400 leading-tight">
                   When empty, the platform automatically runs our high-performance local adaptive generative engine with zero downtime.
@@ -566,7 +747,7 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
                                 {msg.parameters?.engine || 'Adaptive LLM'}
                               </span>
                               <span>
-                                Temp: {msg.parameters?.temperature !== undefined ? msg.parameters.temperature : llmSettings.temperature.toFixed(2)}
+                                Temp: {msg.parameters?.temperature != null ? Number(msg.parameters.temperature).toFixed(2) : Number(llmSettings?.temperature ?? 0.35).toFixed(2)}
                               </span>
                             </div>
                           )}
@@ -602,34 +783,94 @@ export function CustomerAIChatWidget({ onNavigateTab }) {
                 ))}
               </div>
 
-              {/* Input Box */}
+              {/* Post-Conversation Report Export & Admin Dashboard Sync Bar */}
+              <div className="px-3 py-1.5 bg-slate-100 border-t border-slate-200 flex items-center justify-between gap-1.5 text-[10px]">
+                <span className="font-bold text-slate-600 truncate">Conversation Report:</span>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadChatReport('pdf')}
+                    className="px-2 py-0.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded font-bold cursor-pointer"
+                  >
+                    PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadChatReport('csv')}
+                    className="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded font-bold cursor-pointer"
+                  >
+                    CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSyncChatReportToAdmin}
+                    className="px-2 py-0.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-bold cursor-pointer"
+                    title="Publish User-Chatbot Report to Admin Dashboard"
+                  >
+                    Sync Admin
+                  </button>
+                </div>
+              </div>
+
+              {/* Input Box with Voice Listening + Audio Reply */}
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   handleSendMessage();
                 }}
-                className="p-3 bg-white border-t border-slate-200 flex items-center gap-2"
+                className="p-3 bg-white border-t border-slate-200 space-y-1.5"
               >
-                <input
-                  type="text"
-                  value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
-                  placeholder={
-                    isTamil
-                      ? 'தமிழில் எதையும் கேளுங்கள் (எ.கா: டிரைவர் எண் என்ன?)...'
-                      : 'Ask anything in Tamil, English, Hindi, or any language...'
-                  }
-                  disabled={isSending}
-                  className="flex-1 py-2 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-blue-500 focus:bg-white"
-                />
-                <button
-                  type="submit"
-                  disabled={isSending || !inputText.trim()}
-                  className="p-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl shadow-xs transition-colors cursor-pointer"
-                  title="Send Message"
-                >
-                  <Send className="w-4 h-4" />
-                </button>
+                {speechError && (
+                  <div className="text-[10px] text-rose-600 font-semibold px-1">{speechError}</div>
+                )}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => (isListening ? stopListening() : startListening())}
+                    className={`p-2 rounded-xl border transition-colors cursor-pointer ${
+                      isListening
+                        ? 'bg-rose-600 text-white border-rose-600 animate-pulse'
+                        : 'bg-slate-50 hover:bg-blue-50 text-blue-600 border-slate-200'
+                    }`}
+                    title={isListening ? 'Stop Listening' : 'Speak into Microphone'}
+                  >
+                    {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => (isSpeaking ? stopSpeaking() : setAutoSpeak(!autoSpeak))}
+                    className={`p-2 rounded-xl border transition-colors cursor-pointer ${
+                      autoSpeak || isSpeaking
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-slate-50 text-slate-400 border-slate-200 hover:text-slate-700'
+                    }`}
+                    title={autoSpeak ? 'Spoken AI replies ON' : 'Enable Spoken AI replies'}
+                  >
+                    {autoSpeak || isSpeaking ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                  </button>
+                  <input
+                    type="text"
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    placeholder={
+                      isListening
+                        ? 'Listening to your voice...'
+                        : isTamil
+                        ? 'தமிழில் எதையும் கேளுங்கள்...'
+                        : 'Type or speak in any language...'
+                    }
+                    disabled={isSending}
+                    className="flex-1 py-2 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-blue-500 focus:bg-white"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isSending || !inputText.trim()}
+                    className="p-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl shadow-xs transition-colors cursor-pointer"
+                    title="Send Message"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
+                </div>
               </form>
             </>
           )}

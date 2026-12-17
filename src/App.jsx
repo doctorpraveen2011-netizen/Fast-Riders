@@ -2,19 +2,17 @@ import React, { useState } from 'react';
 import { useSystemState, SystemStateProvider } from './context/SystemStateContext';
 import { Header } from './components/common/Header';
 import { CustomerHeader } from './components/customer/CustomerHeader';
-import { WorkerHeader } from './components/worker/WorkerHeader';
 import { NavigationSidebar } from './components/common/NavigationSidebar';
 
 // Core Role Dashboards
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { CustomerDashboard } from './components/customer/CustomerDashboard';
-import { WorkerDashboard } from './components/worker/WorkerDashboard';
+import { DistributiveCoveringWorkerApp } from './components/worker_dc/DistributiveCoveringWorkerApp';
 
 // Sidebar Feature Views (Matching Reference Navigation)
 import { OrdersView } from './components/views/OrdersView';
 import { ShipmentsView } from './components/views/ShipmentsView';
 import { TrackingMapView } from './components/views/TrackingMapView';
-import { WorkerOperationsView } from './components/views/WorkerOperationsView';
 import { InventoryView } from './components/views/InventoryView';
 import { WarehousesView } from './components/views/WarehousesView';
 import { SuppliersView } from './components/views/SuppliersView';
@@ -27,6 +25,8 @@ import { NotificationsView } from './components/views/NotificationsView';
 import { SettingsView } from './components/views/SettingsView';
 import { TriDashboardView } from './components/views/TriDashboardView';
 import { DistributiveAICopilotView } from './components/intelligence/DistributiveAICopilotView';
+import { CloudAwsDevOpsView } from './components/views/CloudAwsDevOpsView';
+import { BackhaulIntelligenceView } from './components/views/BackhaulIntelligenceView';
 
 // Modals
 import { PrePurchaseChatModal } from './components/modals/PrePurchaseChatModal';
@@ -37,12 +37,15 @@ import { LiveTrackingModal } from './components/modals/LiveTrackingModal';
 import { DriverTransferModal } from './components/modals/DriverTransferModal';
 import { BarcodeScannerModal } from './components/modals/BarcodeScannerModal';
 import { SearchModal } from './components/modals/SearchModal';
+import { RealtimeDataImportModal } from './components/modals/RealtimeDataImportModal';
 import { LoginView } from './components/auth/LoginView';
+import { LanguageProvider } from './context/LanguageContext';
 import { CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 
 function DashboardContent() {
   const { currentUser, currentRole, toastMessage } = useSystemState();
   const [activeTab, setActiveTab] = useState('Dashboard');
+  const [settingsInitialTab, setSettingsInitialTab] = useState('policy');
 
   // Gated Authentication: If not logged in, show separated Dashboard Login
   if (!currentUser) {
@@ -57,13 +60,17 @@ function DashboardContent() {
           className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-xs font-medium border ${
             toastMessage.type === 'success'
               ? 'bg-emerald-900 text-white border-emerald-700'
+              : toastMessage.type === 'danger' || toastMessage.type === 'critical' || toastMessage.type === 'error'
+              ? 'bg-rose-900 text-white border-rose-700'
               : toastMessage.type === 'warning'
               ? 'bg-amber-900 text-white border-amber-700'
               : 'bg-slate-900 text-white border-slate-700'
           }`}
         >
           {toastMessage.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-          {toastMessage.type === 'warning' && <AlertTriangle className="w-4 h-4 text-amber-400" />}
+          {(toastMessage.type === 'warning' || toastMessage.type === 'danger' || toastMessage.type === 'critical' || toastMessage.type === 'error') && (
+            <AlertTriangle className={`w-4 h-4 ${toastMessage.type === 'warning' ? 'text-amber-400' : 'text-rose-300'}`} />
+          )}
           {toastMessage.type === 'info' && <Info className="w-4 h-4 text-blue-400" />}
           <span>{toastMessage.message}</span>
         </div>
@@ -92,6 +99,7 @@ function DashboardContent() {
         <DriverTransferModal />
         <BarcodeScannerModal />
         <SearchModal />
+        <RealtimeDataImportModal />
 
         {renderToast()}
       </div>
@@ -99,26 +107,14 @@ function DashboardContent() {
   }
 
   // =========================================================
-  // 2. SEPARATED WORKER DASHBOARD VIEW (Rohit Kumar)
-  // Standalone with custom sidebar, header, and operations deck
+  // 2. INDEPENDENT DISTRIBUTIVE COVERING WORKER DASHBOARD
   // =========================================================
   if (currentRole === 'worker') {
     return (
-      <div className="h-screen w-screen overflow-hidden bg-white text-slate-900 font-sans">
-        <WorkerDashboard />
-
-        {/* Global Interactive Modals */}
-        <PrePurchaseChatModal />
-        <FeasibilityCheckModal />
-        <VerifiableEvidenceModal />
-        <DisruptionRecoveryModal />
-        <LiveTrackingModal />
-        <DriverTransferModal />
-        <BarcodeScannerModal />
-        <SearchModal />
-
+      <>
+        <DistributiveCoveringWorkerApp />
         {renderToast()}
-      </div>
+      </>
     );
   }
 
@@ -131,19 +127,36 @@ function DashboardContent() {
     if (activeTab === 'Orders') return <OrdersView />;
     if (activeTab === 'Shipments') return <ShipmentsView />;
     if (activeTab === 'Tracking Map') return <TrackingMapView />;
-    if (activeTab === 'Worker Operations') return <WorkerOperationsView />;
     if (activeTab === 'Inventory') return <InventoryView />;
     if (activeTab === 'Warehouses') return <WarehousesView />;
     if (activeTab === 'Suppliers') return <SuppliersView />;
     if (activeTab === 'Customers') return <CustomersView />;
-    if (activeTab === 'Digital Twin') return <DigitalTwinView />;
+    if (activeTab === 'Digital Twin')
+      return (
+        <DigitalTwinView
+          onOpenSettingsSoc={() => {
+            setSettingsInitialTab('soc');
+            setActiveTab('Settings');
+          }}
+        />
+      );
+    if (activeTab === 'Cloud & AWS DevOps')
+      return (
+        <CloudAwsDevOpsView
+          onOpenSocSettings={() => {
+            setSettingsInitialTab('soc');
+            setActiveTab('Settings');
+          }}
+        />
+      );
     if (activeTab === 'Disruptions & Recovery') return <DisruptionsView />;
+    if (activeTab === 'Backhaul Intelligence') return <BackhaulIntelligenceView onNavigateTab={setActiveTab} />;
     if (activeTab === 'Analytics') return <AnalyticsView />;
     if (activeTab === 'Reports') return <ReportsView />;
     if (activeTab === 'Notifications') return <NotificationsView />;
-    if (activeTab === 'Settings') return <SettingsView />;
+    if (activeTab === 'Settings') return <SettingsView initialTab={settingsInitialTab} />;
 
-    return <AdminDashboard />;
+    return <AdminDashboard onNavigateTab={setActiveTab} />;
   };
 
   return (
@@ -154,7 +167,7 @@ function DashboardContent() {
       {/* Main Right Content Area */}
       <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
         {/* Top Header */}
-        <Header />
+        <Header onOpenCloudOps={() => setActiveTab('Cloud & AWS DevOps')} />
 
         {/* Scrollable Viewport */}
         <main className={`flex-1 ${activeTab === 'AI Copilot' || activeTab === 'Dashboard' ? 'p-3 overflow-hidden flex flex-col' : 'p-6 overflow-y-auto'} bg-white`}>
@@ -171,6 +184,7 @@ function DashboardContent() {
       <DriverTransferModal />
       <BarcodeScannerModal />
       <SearchModal />
+      <RealtimeDataImportModal />
 
       {/* Toast Notification Container */}
       {renderToast()}
@@ -236,9 +250,11 @@ class ErrorBoundary extends React.Component {
 export default function App() {
   return (
     <ErrorBoundary>
-      <SystemStateProvider>
-        <DashboardContent />
-      </SystemStateProvider>
+      <LanguageProvider>
+        <SystemStateProvider>
+          <DashboardContent />
+        </SystemStateProvider>
+      </LanguageProvider>
     </ErrorBoundary>
   );
 }

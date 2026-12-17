@@ -43,3 +43,6 @@ desktop.ini
 *.sw?
 
 .vite/
+__pycache__/
+*.pyc
+.pytest_cache/

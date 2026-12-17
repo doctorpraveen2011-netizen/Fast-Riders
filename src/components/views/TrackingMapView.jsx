@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { subscribeRealtimeEvent } from '../../services/realtimeEventBus';
 import {
   Truck,
   MapPin,
@@ -153,38 +154,81 @@ export function TrackingMapView() {
   const vehicleMarkersGroupRef = useRef(null);
   const routePolylineGroupRef = useRef(null);
 
-  // Initialize Leaflet Map with Google Maps Tile Layers
+  // Initialize Leaflet Map with Google Maps Tile Layers whenever Corridors mode is active
   useEffect(() => {
-    if (!mapContainerRef.current) return;
+    if (viewMode !== 'corridors' || !mapContainerRef.current) return;
 
-    if (!mapInstanceRef.current) {
-      const map = L.map(mapContainerRef.current, {
-        center: [20.5937, 78.9629], // Center of India
-        zoom: 5,
-        zoomControl: false,
-        attributionControl: false,
-      });
-
-      // Google Maps Tile layer
-      const tile = L.tileLayer(GOOGLE_TILE_LAYERS[mapTileStyle], {
-        maxZoom: 20,
-        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-      }).addTo(map);
-
-      tileLayerRef.current = tile;
-      routePolylineGroupRef.current = L.layerGroup().addTo(map);
-      vehicleMarkersGroupRef.current = L.layerGroup().addTo(map);
-      mapInstanceRef.current = map;
-
-      // Fit India bounds initially or center on active shipment
-      if (activeShipment?.currentPos) {
-        map.setView(activeShipment.currentPos, 7);
-      }
+    if (mapInstanceRef.current) {
+      try {
+        mapInstanceRef.current.remove();
+      } catch {}
+      mapInstanceRef.current = null;
+    }
+    if (mapContainerRef.current._leaflet_id) {
+      try {
+        delete mapContainerRef.current._leaflet_id;
+      } catch {}
     }
 
+    const map = L.map(mapContainerRef.current, {
+      center: [20.5937, 78.9629],
+      zoom: 5,
+      zoomControl: false,
+      attributionControl: false,
+    });
+
+    const tile = L.tileLayer(GOOGLE_TILE_LAYERS[mapTileStyle], {
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+    }).addTo(map);
+
+    tileLayerRef.current = tile;
+    routePolylineGroupRef.current = L.layerGroup().addTo(map);
+    vehicleMarkersGroupRef.current = L.layerGroup().addTo(map);
+    mapInstanceRef.current = map;
+
+    if (activeShipment?.currentPos) {
+      map.setView(activeShipment.currentPos, 7);
+    }
+
+    setTimeout(() => {
+      try {
+        map.invalidateSize();
+      } catch {}
+    }, 100);
+
     return () => {
-      // Map instance preserved
+      try {
+        map.remove();
+      } catch {}
+      mapInstanceRef.current = null;
+      tileLayerRef.current = null;
+      routePolylineGroupRef.current = null;
+      vehicleMarkersGroupRef.current = null;
     };
+  }, [viewMode]);
+
+  // Listen to live backend GPS_LIVE_UPDATE SSE events for real-time fleet updates
+  useEffect(() => {
+    return subscribeRealtimeEvent('GPS_LIVE_UPDATE', (parsed) => {
+      const s = parsed?.data?.shipment;
+      if (s?.id && s?.coordinates && Number.isFinite(Number(s.coordinates.lat)) && Number.isFinite(Number(s.coordinates.lng))) {
+        setFleetList((prev) =>
+          prev.map((item) =>
+            item.id === s.id
+              ? {
+                  ...item,
+                  currentPos: [Number(s.coordinates.lat), Number(s.coordinates.lng)],
+                  currentCoords: [Number(s.coordinates.lat), Number(s.coordinates.lng)],
+                  currentSpeed: `${s.speedKmH ?? item.speedNum ?? 52} km/h`,
+                  speedNum: s.speedKmH ?? item.speedNum,
+                  currentWaypoint: s.currentWaypoint || item.currentWaypoint,
+                }
+              : item
+          )
+        );
+      }
+    });
   }, []);
 
   // Update tile layer whenever style changes (Roadmap, Satellite, Hybrid, Terrain)
@@ -404,7 +448,7 @@ export function TrackingMapView() {
         map.panTo(pos, { animate: true, duration: 0.6 });
       });
     });
-  }, [fleetList, selectedId, pinToDeviceGps, deviceCoords, isHoloTrackingMode]);
+  }, [viewMode, fleetList, selectedId, pinToDeviceGps, deviceCoords, isHoloTrackingMode]);
 
   // Center on Selected Vehicle
   const handleCenterOnVehicle = () => {
@@ -606,7 +650,9 @@ export function TrackingMapView() {
 
   // Copy GPS Coordinates
   const handleCopyCoords = () => {
-    const coordsStr = `${activeShipment.currentPos[0].toFixed(4)}, ${activeShipment.currentPos[1].toFixed(4)}`;
+    const lat = Number(activeShipment?.currentPos?.[0] ?? 18.7885).toFixed(4);
+    const lng = Number(activeShipment?.currentPos?.[1] ?? 73.3426).toFixed(4);
+    const coordsStr = `${lat}, ${lng}`;
     navigator.clipboard?.writeText(coordsStr);
     showToast(`Copied GPS coordinates (${coordsStr}) to clipboard!`, 'info');
   };
@@ -1074,7 +1120,7 @@ export function TrackingMapView() {
                     <span>•</span>
                     <span>Speed: <b className="text-emerald-400 font-mono">{activeShipment.currentSpeed}</b></span>
                     <span>•</span>
-                    <span>GPS: <b className="text-blue-300 font-mono">{activeShipment.currentPos[0].toFixed(4)}°N, {activeShipment.currentPos[1].toFixed(4)}°E</b></span>
+                    <span>GPS: <b className="text-blue-300 font-mono">{Number(activeShipment?.currentPos?.[0] ?? 18.7885).toFixed(4)}°N, {Number(activeShipment?.currentPos?.[1] ?? 73.3426).toFixed(4)}°E</b></span>
                   </div>
                 </div>
               </div>

@@ -1,0 +1,128 @@
+{
+  "syncedAt": "2026-12-17T10:02:26.749582+00:00",
+  "sources": [
+    {
+      "id": "kaggle_delhivery",
+      "title": "Delhivery Indian Supply Chain & Logistics Trips",
+      "origin": "Kaggle Mirror (delhivery_data.csv)",
+      "rowsIngested": 3930,
+      "usedIn": [
+        "Admin Shipments",
+        "Disruptions",
+        "Backhaul Weekly Analytics",
+        "XGBoost Delay Classifier"
+      ]
+    },
+    {
+      "id": "hf_dataco_supplychain",
+      "title": "DataCo Smart Supply Chain SKUs & Client Access Feed",
+      "origin": "HuggingFace harisss/Supplychain (Kaggle DataCo)",
+      "rowsIngested": 100,
+      "usedIn": [
+        "Worker Tasks & SKUs",
+        "Admin Orders",
+        "SOC IP Access Audit Logs"
+      ]
+    },
+    {
+      "id": "cisa_kev",
+      "title": "Known Exploited Vulnerabilities (KEV) Catalog",
+      "origin": "US CISA Official Government JSON Feed",
+      "rowsIngested": 1850,
+      "usedIn": [
+        "Admin Settings → AI SOC Vulnerability Management"
+      ]
+    },
+    {
+      "id": "open_meteo",
+      "title": "WMO Live Corridor Meteorological Observations",
+      "origin": "Open-Meteo Official Weather API",
+      "rowsIngested": 7,
+      "usedIn": [
+        "Worker Regional Storage Ambient Weather",
+        "Corridor Shipments Telemetry"
+      ]
+    }
+  ],
+  "mlEvaluation": {
+    "dataset": "Kaggle Delhivery Indian Logistics Dataset (delhivery_data.csv)",
+    "model_version": "DC-XGB-Delhivery-v1.0",
+    "total_rows_cleaned": 3930,
+    "train_rows": 2947,
+    "test_rows": 983,
+    "split_method": "Chronological by trip_creation_time (75/25 holdout)",
+    "accuracy": 0.6521,
+    "precision_macro": 0.6895,
+    "recall_macro": 0.5976,
+    "macro_f1": 0.6279,
+    "isolation_forest_anomalies_in_test": 137,
+    "feature_columns": [
+      "actual_distance_to_destination",
+      "osrm_time",
+      "osrm_distance",
+      "start_scan_to_end_scan",
+      "segment_actual_time",
+      "segment_osrm_time",
+      "segment_osrm_distance"
+    ],
+    "evaluated_at": "2026-12-17T10:02:26.658960+00:00"
+  },
+  "ingestionCounts": {
+    "shipmentsIngested": 9,
+    "ordersIngested": 9,
+    "workerTasksIngested": 7,
+    "cityWeather": {
+      "Mumbai": {
+        "tempC": 30.1,
+        "humidityPct": 37,
+        "rainMm": 0.0,
+        "windKmH": 11.7,
+        "time": "2026-12-17T08:30"
+      },
+      "Pune": {
+        "tempC": 31.9,
+        "humidityPct": 11,
+        "rainMm": 0.0,
+        "windKmH": 6.9,
+        "time": "2026-12-17T08:30"
+      },
+      "Chennai": {
+        "tempC": 29.8,
+        "humidityPct": 55,
+        "rainMm": 0.0,
+        "windKmH": 11.1,
+        "time": "2026-12-17T08:30"
+      },
+      "Bengaluru": {
+        "tempC": 29.2,
+        "humidityPct": 25,
+        "rainMm": 0.0,
+        "windKmH": 10.3,
+        "time": "2026-12-17T08:30"
+      },
+      "Hyderabad": {
+        "tempC": 30.5,
+        "humidityPct": 36,
+        "rainMm": 0.0,
+        "windKmH": 3.3,
+        "time": "2026-12-17T08:30"
+      },
+      "Delhi": {
+        "tempC": 18.8,
+        "humidityPct": 51,
+        "rainMm": 0.0,
+        "windKmH": 6.7,
+        "time": "2026-12-17T08:30"
+      },
+      "Ahmedabad": {
+        "tempC": 28.1,
+        "humidityPct": 24,
+        "rainMm": 0.0,
+        "windKmH": 4.7,
+        "time": "2026-12-17T08:30"
+      }
+    },
+    "cisaVulnsIngested": 8,
+    "ipAuditRows": 5
+  }
+}
